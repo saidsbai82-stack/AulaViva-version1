@@ -1,32 +1,90 @@
-import React, { useState } from "react";
-import { CheckCircle2, Loader2, Sparkles, XCircle } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Loader2, Lock, Sparkles, Trash2, XCircle } from "lucide-react";
 import { READING_EXERCISES } from "../data/curriculum";
 import { UI_STRINGS, tText } from "../i18n";
+import { loadGeneratedContent, updateGeneratedContent } from "../services/generatedContent";
 import { markDailyTaskBySection, recordActivity } from "../storage";
-import type { ReadingExercise, UserProfile } from "../types";
+import type { CefrLevel, ReadingExercise, UserProfile } from "../types";
+import { formatAiErrorMessage } from "../utils/aiErrors";
+import { getApiAuthHeaders } from "../utils/apiAuth";
+import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface ReadingViewProps {
   user: UserProfile;
+  isTrialRestricted?: boolean;
+  onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
 }
 
-export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) => {
-  const [passages, setPassages] = useState<ReadingExercise[]>(READING_EXERCISES);
+const formatReadingCategory = (category?: string): string =>
+  (category || "").replace(/\s*[·•-]\s*Tarea\s*\d+/gi, "").trim();
+
+export const ReadingView: React.FC<ReadingViewProps> = ({
+  user,
+  isTrialRestricted = false,
+  onRequestUnlock,
+  onUpdateUser,
+}) => {
+  const [generatedPassages, setGeneratedPassages] = useState<ReadingExercise[]>(() =>
+    loadGeneratedContent(user.id).readingPassages
+  );
+  const [extraQuestionsMap, setExtraQuestionsMap] = useState<
+    Record<string, ReadingExercise["questions"]>
+  >(() => loadGeneratedContent(user.id).extraReadingQuestions);
   const [levelFilter, setLevelFilter] = useState<"all" | "A1" | "A2" | "B1" | "B2">("all");
   const [selectedId, setSelectedId] = useState<string>(READING_EXERCISES[0].id);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [activeWord, setActiveWord] = useState<string | null>(null);
+  const [genTopic, setGenTopic] = useState("");
   const [generating, setGenerating] = useState(false);
+  const [generatingQuestions, setGeneratingQuestions] = useState(false);
   const [genError, setGenError] = useState("");
 
+  useEffect(() => {
+    const saved = loadGeneratedContent(user.id);
+    setGeneratedPassages(saved.readingPassages);
+    setExtraQuestionsMap(saved.extraReadingQuestions);
+  }, [user.id]);
+
+  const passages = useMemo(
+    () => [...generatedPassages, ...READING_EXERCISES],
+    [generatedPassages]
+  );
+
   const t = UI_STRINGS.reading;
+  const freeTrialPassageIds = new Set<string>();
+  (["A1", "A2", "B1", "B2"] as const).forEach((lvl) => {
+    const first = READING_EXERCISES.find((p) => p.level === lvl);
+    if (first) freeTrialPassageIds.add(first.id);
+  });
+  const isPassageLocked = (p: ReadingExercise) =>
+    isTrialRestricted && !freeTrialPassageIds.has(p.id);
+
   const filteredPassages =
-    levelFilter === "all" ? passages : passages.filter((p) => p.level === levelFilter);
-  const current =
-    filteredPassages.find((p) => p.id === selectedId) || filteredPassages[0] || passages[0];
+    levelFilter === "all"
+      ? passages
+      : passages.filter((p) => p.level === levelFilter);
+  const baseCurrent =
+    filteredPassages.find((p) => p.id === selectedId && !isPassageLocked(p)) ||
+    filteredPassages.find((p) => !isPassageLocked(p)) ||
+    passages.find((p) => !isPassageLocked(p)) ||
+    passages[0];
+
+  const current: ReadingExercise = useMemo(
+    () => ({
+      ...baseCurrent,
+      questions: [...baseCurrent.questions, ...(extraQuestionsMap[baseCurrent.id] || [])],
+    }),
+    [baseCurrent, extraQuestionsMap]
+  );
 
   const handleSelectPassage = (id: string) => {
+    const target = passages.find((p) => p.id === id);
+    if (target && isPassageLocked(target)) {
+      onRequestUnlock?.();
+      return;
+    }
     setSelectedId(id);
     setAnswers({});
     setSubmitted(false);
@@ -36,21 +94,24 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
   const handleSelectLevelFilter = (nextFilter: "all" | "A1" | "A2" | "B1" | "B2") => {
     setLevelFilter(nextFilter);
     const nextList = nextFilter === "all" ? passages : passages.filter((p) => p.level === nextFilter);
-    if (nextList.length > 0 && !nextList.some((p) => p.id === selectedId)) {
-      handleSelectPassage(nextList[0].id);
+    const preferred = nextList.find((p) => !isPassageLocked(p));
+    if (preferred && preferred.id !== selectedId && !nextList.some((p) => p.id === selectedId && !isPassageLocked(p))) {
+      handleSelectPassage(preferred.id);
     }
   };
 
   const handleGenerateReading = async () => {
+    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
     setGenerating(true);
     setGenError("");
     try {
       const res = await fetch("/api/gemini/generate-reading", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
-          userLevel: user.level,
+          userLevel: targetLevel,
           uiLanguage: user.language,
+          topic: genTopic.trim(),
         }),
       });
       const data = await res.json();
@@ -58,7 +119,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
 
       const newPassage: ReadingExercise = {
         id: `read-ai-${Date.now()}`,
-        level: user.level,
+        level: targetLevel,
         category: data.category || "Lectura",
         title: data.title,
         estimatedMinutes: data.estimatedMinutes || 5,
@@ -66,13 +127,77 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
         glossary: data.glossary || [],
         questions: data.questions || [],
       };
-      setPassages((prev) => [newPassage, ...prev]);
-      setLevelFilter("all");
-      handleSelectPassage(newPassage.id);
+      const nextSaved = updateGeneratedContent(user.id, (prev) => ({
+        ...prev,
+        readingPassages: [newPassage, ...prev.readingPassages],
+      }));
+      setGeneratedPassages(nextSaved.readingPassages);
+      setGenTopic("");
+      setSelectedId(newPassage.id);
+      setAnswers({});
+      setSubmitted(false);
+      setActiveWord(null);
     } catch (err) {
-      setGenError(err instanceof Error ? err.message : "Error generating reading text.");
+      setGenError(formatAiErrorMessage(err, user.language));
     } finally {
       setGenerating(false);
+    }
+  };
+
+  const handleDeleteGeneratedPassage = (passageId: string) => {
+    const nextSaved = updateGeneratedContent(user.id, (prev) => {
+      const nextExtra = { ...prev.extraReadingQuestions };
+      delete nextExtra[passageId];
+      return {
+        ...prev,
+        readingPassages: prev.readingPassages.filter((p) => p.id !== passageId),
+        extraReadingQuestions: nextExtra,
+      };
+    });
+    setGeneratedPassages(nextSaved.readingPassages);
+    setExtraQuestionsMap(nextSaved.extraReadingQuestions);
+    if (selectedId === passageId) {
+      setSelectedId(READING_EXERCISES[0].id);
+      setAnswers({});
+      setSubmitted(false);
+    }
+  };
+
+  const handleGenerateExtraQuestions = async () => {
+    setGeneratingQuestions(true);
+    setGenError("");
+    try {
+      const res = await fetch("/api/gemini/generate-reading-questions", {
+        method: "POST",
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          title: current.title,
+          text: current.text,
+          userLevel: current.level,
+          uiLanguage: user.language,
+          existingQuestions: current.questions.map((q) => q.question),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not generate extra questions.");
+
+      const newQuestions = Array.isArray(data.questions) ? data.questions : [];
+      if (newQuestions.length === 0) {
+        throw new Error("No questions returned. Please try again.");
+      }
+      const nextSaved = updateGeneratedContent(user.id, (prev) => ({
+        ...prev,
+        extraReadingQuestions: {
+          ...prev.extraReadingQuestions,
+          [current.id]: [...(prev.extraReadingQuestions[current.id] || []), ...newQuestions],
+        },
+      }));
+      setExtraQuestionsMap(nextSaved.extraReadingQuestions);
+      setSubmitted(false);
+    } catch (err) {
+      setGenError(formatAiErrorMessage(err, user.language));
+    } finally {
+      setGeneratingQuestions(false);
     }
   };
 
@@ -110,15 +235,30 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{tText(t.subtitle, user.language)}</p>
         </div>
 
-        <button
-          type="button"
-          disabled={generating}
-          onClick={handleGenerateReading}
-          className="px-4 py-2.5 bg-aulaviva-gradient hover:opacity-95 disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md shadow-blue-600/20 transition-all inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer self-start md:self-auto"
-        >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-orange-300" />}
-          <span>{generating ? tText(t.generating, user.language) : tText(t.generateBtn, user.language)}</span>
-        </button>
+        {!isTrialRestricted && (
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+            <input
+              type="text"
+              value={genTopic}
+              onChange={(e) => setGenTopic(e.target.value)}
+              placeholder={tText(t.topicPlaceholder, user.language)}
+              className="px-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] sm:w-56"
+            />
+            <button
+              type="button"
+              disabled={generating}
+              onClick={handleGenerateReading}
+              className="px-4 py-2.5 bg-aulaviva-gradient hover:opacity-95 disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md shadow-blue-600/20 transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-orange-300" />}
+              <span>
+                {generating
+                  ? tText(t.generating, user.language)
+                  : `${tText(t.generateBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+              </span>
+            </button>
+          </div>
+        )}
       </div>
 
       {genError && (
@@ -159,32 +299,77 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
       {/* Passage Selector Strip */}
       <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">
         {filteredPassages.map((p) => {
-          const active = p.id === current.id;
+          const locked = isPassageLocked(p);
+          const active = !locked && p.id === current.id;
           const savedScore = user.stats.readingScores[p.id];
+          const isGenerated = p.id.startsWith("read-ai-");
           return (
-            <button
+            <div
               key={p.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => handleSelectPassage(p.id)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleSelectPassage(p.id);
+                }
+              }}
               className={`min-w-[230px] max-w-[270px] p-4 rounded-2xl border text-start transition-all shrink-0 cursor-pointer ${
                 active
                   ? "bg-violet-50/90 dark:bg-violet-950/40 border-[#7C3AED] ring-1 ring-[#7C3AED]/40 shadow-soft"
+                  : locked
+                  ? "bg-white/75 dark:bg-slate-800/65 border-slate-200/80 dark:border-slate-700/70 opacity-85 hover:border-amber-400"
                   : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-violet-400"
               }`}
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                {p.level} · {p.category} · {p.estimatedMinutes} min
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
+                  {p.level}
+                  {formatReadingCategory(p.category) ? ` · ${formatReadingCategory(p.category)}` : ""}
+                </span>
+                {locked ? (
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
+                    <Lock className="w-3.5 h-3.5" />
+                  </span>
+                ) : isTrialRestricted ? (
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                    {tText(UI_STRINGS.trial.freeTag, user.language)}
+                  </span>
+                ) : isGenerated ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteGeneratedPassage(p.id);
+                    }}
+                    title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                    aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
               </div>
               <div className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">{p.title}</div>
-              {savedScore !== undefined && (
+              {!locked && savedScore !== undefined && (
                 <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono-tabular mt-1.5 font-bold">
                   {savedScore}%
                 </div>
               )}
-            </button>
+            </div>
           );
         })}
       </div>
+
+      {isTrialRestricted && onRequestUnlock && (
+        <TrialExclusiveBanner
+          language={user.language}
+          title={tText(UI_STRINGS.trial.bannerTitle, user.language)}
+          description={tText(UI_STRINGS.trial.bannerDesc, user.language)}
+          onRequestUnlock={onRequestUnlock}
+        />
+      )}
 
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -193,7 +378,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-700/70">
             <div>
               <div className="text-xs text-[#7C3AED] dark:text-violet-400 font-mono-tabular font-bold">
-                {current.level} · {current.category} · {current.estimatedMinutes} min
+                {current.level}
+                {formatReadingCategory(current.category) ? ` · ${formatReadingCategory(current.category)}` : ""}
               </div>
               <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
                 {current.title}
@@ -307,13 +493,34 @@ export const ReadingView: React.FC<ReadingViewProps> = ({ user, onUpdateUser }) 
             })}
           </div>
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="w-full py-3.5 px-4 bg-aulaviva-gradient hover:opacity-95 text-white text-sm font-display font-bold rounded-2xl shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
-          >
-            {tText(t.submitQuiz, user.language)}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onClick={handleSubmit}
+              className="flex-1 py-3.5 px-4 bg-aulaviva-gradient hover:opacity-95 text-white text-sm font-display font-bold rounded-2xl shadow-lg shadow-blue-600/20 transition-all cursor-pointer"
+            >
+              {tText(t.submitQuiz, user.language)}
+            </button>
+            {!isTrialRestricted && (
+              <button
+                type="button"
+                disabled={generatingQuestions}
+                onClick={handleGenerateExtraQuestions}
+                className="py-3.5 px-4 bg-violet-50 dark:bg-violet-950/50 hover:bg-violet-100 dark:hover:bg-violet-900/50 border border-violet-200 dark:border-violet-800 text-[#7C3AED] dark:text-violet-300 text-xs sm:text-sm font-bold rounded-2xl transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer disabled:opacity-60"
+              >
+                {generatingQuestions ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                <span>
+                  {generatingQuestions
+                    ? tText(t.generatingQuestions, user.language)
+                    : tText(t.generateQuestionsBtn, user.language)}
+                </span>
+              </button>
+            )}
+          </div>
         </section>
       </div>
     </div>

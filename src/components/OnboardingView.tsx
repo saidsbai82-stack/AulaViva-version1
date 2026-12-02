@@ -1,47 +1,43 @@
 import React, { useState } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
+  CheckCircle2,
+  Cloud,
   Compass,
   Globe,
   Headphones,
+  KeyRound,
+  Loader2,
   Sparkles,
-  UserPlus,
   Video,
 } from "lucide-react";
-import { CEFR_LEVELS, LANGUAGE_OPTIONS, UI_STRINGS, tText } from "../i18n";
-import type { CefrLevel, UiLanguage, UserProfile } from "../types";
+import { LANGUAGE_OPTIONS, UI_STRINGS, tText } from "../i18n";
+import type { CefrLevel, UiLanguage } from "../types";
 import { BrandCrest } from "./BrandCrest";
 import { PlacementTest } from "./PlacementTest";
 
 interface OnboardingViewProps {
-  existingUsers: UserProfile[];
   initialLanguage: UiLanguage;
-  onRegister: (name: string, language: UiLanguage, level: CefrLevel) => void;
-  onSelectExisting: (userId: string) => void;
+  preferredLevel?: CefrLevel | null;
+  onSelectPreferredLevel: (level: CefrLevel) => void;
   onQuickTrial: (language: UiLanguage) => void;
+  onGoogleSignIn: () => Promise<void>;
+  googleLoading?: boolean;
+  googleError?: string;
   onPreviewLanguageChange: (lang: UiLanguage) => void;
 }
 
 export const OnboardingView: React.FC<OnboardingViewProps> = ({
-  existingUsers,
   initialLanguage,
-  onRegister,
-  onSelectExisting,
+  preferredLevel = null,
+  onSelectPreferredLevel,
   onQuickTrial,
+  onGoogleSignIn,
+  googleLoading = false,
+  googleError = "",
   onPreviewLanguageChange,
 }) => {
-  const [mode, setMode] = useState<"register" | "signin" | "placement">(
-    existingUsers.length > 0 ? "signin" : "register"
-  );
-  const [name, setName] = useState("");
+  const [mode, setMode] = useState<"auth" | "placement">("auth");
   const [language, setLanguage] = useState<UiLanguage>(initialLanguage);
-  const [level, setLevel] = useState<CefrLevel>("A2");
-  const [selectedExistingId, setSelectedExistingId] = useState<string>(
-    existingUsers[0]?.id || ""
-  );
-  const [error, setError] = useState("");
 
   const isRtl = language === "ar";
   const t = UI_STRINGS.onboarding;
@@ -51,38 +47,10 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
     onPreviewLanguageChange(lang);
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) {
-      setError(tText(t.nameRequired, language));
-      return;
-    }
-    setError("");
-    onRegister(name.trim(), language, level);
-  };
-
-  const handleSignInSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (selectedExistingId) {
-      onSelectExisting(selectedExistingId);
-      return;
-    }
-    const matched = existingUsers.find(
-      (u) => u.name.trim().toLowerCase() === name.trim().toLowerCase()
-    );
-    if (matched) {
-      onSelectExisting(matched.id);
-    } else if (name.trim()) {
-      onRegister(name.trim(), language, level);
-    } else {
-      setError(tText(t.nameRequired, language));
-    }
-  };
-
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen bg-gradient-to-b from-blue-50/90 via-[#F8FAFC] to-violet-50/70 dark:from-slate-900 dark:via-[#0F172A] dark:to-indigo-950/50 flex flex-col justify-between p-4 sm:p-6 lg:p-10 transition-colors duration-300"
+      className="min-h-screen bg-gradient-to-b from-[#E5F2FF] via-[#F4F9FF] to-[#E8FAF3] dark:from-[#0B1220] dark:via-[#0F172A] dark:to-[#0B1822] flex flex-col justify-between p-4 sm:p-6 lg:p-10 transition-colors duration-300"
     >
       {/* Top Header */}
       <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-4 pb-6">
@@ -92,14 +60,14 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             <span className="font-display font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
               Aula<span className="text-aulaviva-gradient">Viva</span>
             </span>
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-orange-500">
+            <span className="block text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
               Español A1 – B2
             </span>
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/90 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-2xs">
-          <Globe className="w-4 h-4 text-[#2563EB] dark:text-violet-400 shrink-0" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/95 dark:bg-slate-800 border border-blue-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-2xs">
+          <Globe className="w-4 h-4 text-[#1D4ED8] dark:text-sky-400 shrink-0" />
           <label className="sr-only" htmlFor="quick-lang-select">
             {tText(t.languageLabel, language)}
           </label>
@@ -110,7 +78,11 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             className="bg-transparent text-xs font-bold focus:outline-none cursor-pointer"
           >
             {LANGUAGE_OPTIONS.map((opt) => (
-              <option key={opt.code} value={opt.code} className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option
+                key={opt.code}
+                value={opt.code}
+                className="bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+              >
                 {opt.code.toUpperCase()} · {opt.native}
               </option>
             ))}
@@ -121,40 +93,37 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
       {/* Main Content */}
       <main className="w-full max-w-6xl mx-auto my-auto screen-enter">
         {mode === "placement" ? (
-          <div className="max-w-3xl mx-auto bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 sm:p-8">
+          <div className="max-w-3xl mx-auto bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 sm:p-8">
             <PlacementTest
               language={language}
               onApplyLevel={(lvl) => {
-                setLevel(lvl);
-                setMode("register");
+                onSelectPreferredLevel(lvl);
+                setMode("auth");
               }}
-              onBack={() => setMode("register")}
+              onBack={() => setMode("auth")}
             />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Showcase Card: Custom Spanish Culture SVG Illustration */}
+            {/* Left Showcase Card: Professional Cobalt & Amber Architectural Illustration */}
             <div className="lg:col-span-6 space-y-6 text-center lg:text-start">
-              <div className="w-full max-w-md mx-auto lg:mx-0 rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-700 p-6 shadow-xl shadow-indigo-600/20 relative overflow-hidden flex flex-col justify-between text-white aspect-[1.2/1]">
-                <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-orange-400/25 blur-xl" />
-                <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-cyan-400/20 blur-xl" />
+              <div className="w-full max-w-md mx-auto lg:mx-0 rounded-3xl bg-aulaviva-gradient p-6 shadow-xl shadow-blue-900/20 relative overflow-hidden flex flex-col justify-between text-white aspect-[1.2/1]">
+                <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-amber-400/20 blur-xl" />
+                <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-emerald-400/20 blur-xl" />
 
-                {/* Floating Conversation Badges */}
                 <div dir="ltr" className="relative z-10 flex items-center justify-between gap-2">
                   <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold flex items-center gap-1.5 border border-white/20">
-                    <span className="w-2 h-2 rounded-full bg-orange-400" />
                     ¡Hola! ¿Qué tal?
                   </span>
-                  <span className="px-2.5 py-1 rounded-xl bg-orange-500 text-white text-xs font-bold shadow-md">
+                  <span className="px-2.5 py-1 rounded-xl bg-aulaviva-amber text-slate-950 text-xs font-extrabold shadow-md">
                     A1 → B2
                   </span>
                 </div>
 
-                {/* Custom SVG Scene: Sun, Spanish Arches, Open Book & ¡Ñ! */}
                 <div className="relative z-10 my-2 flex justify-center animate-float">
                   <svg viewBox="0 0 280 145" className="w-full h-36 sm:h-40 drop-shadow-md">
-                    <circle cx="222" cy="36" r="22" fill="#F97316" />
-                    <circle cx="222" cy="36" r="29" fill="#F97316" fillOpacity="0.25" />
+                    <circle cx="222" cy="36" r="22" fill="#F59E0B" />
+                    <circle cx="222" cy="36" r="29" fill="#FACC15" fillOpacity="0.25" />
                     <path
                       d="M46 44c0-7 6-12 13-12 5 0 9 3 11 7 2-1 4-1 6-1 6 0 11 5 11 11H46v-5z"
                       fill="#FFFFFF"
@@ -192,7 +161,6 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   </svg>
                 </div>
 
-                {/* Bottom Capability Tags */}
                 <div className="relative z-10 flex items-center justify-between text-[11px] text-blue-100 font-semibold">
                   <span className="flex items-center gap-1">
                     <Headphones className="w-3.5 h-3.5 text-orange-300" />
@@ -243,192 +211,77 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
               </div>
             </div>
 
-            {/* Right Interactive Auth & Setup Card */}
+            {/* Right Interactive Auth Card (Google Sign-In with 1-time Code + Trial + Placement) */}
             <div className="lg:col-span-6">
-              <div className="max-w-lg mx-auto bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 sm:p-7 space-y-5">
-                {/* Tabs when existing local profiles exist */}
-                {existingUsers.length > 0 && (
-                  <div className="grid grid-cols-2 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-900">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setError("");
-                        setMode("signin");
-                      }}
-                      className={`py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        mode === "signin"
-                          ? "bg-white dark:bg-slate-700 text-[#2563EB] dark:text-white shadow-xs"
-                          : "text-slate-500 dark:text-slate-400"
-                      }`}
-                    >
-                      {tText(t.loginButton, language)}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setError("");
-                        setMode("register");
-                      }}
-                      className={`py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        mode === "register"
-                          ? "bg-white dark:bg-slate-700 text-[#7C3AED] dark:text-white shadow-xs"
-                          : "text-slate-500 dark:text-slate-400"
-                      }`}
-                    >
-                      {tText(t.startButton, language)}
-                    </button>
+              <div className="max-w-lg mx-auto bg-white dark:bg-slate-800 border border-blue-100/90 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 sm:p-8 space-y-5">
+                {preferredLevel && (
+                  <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>
+                      {tText(t.placementSavedNote, language).replace("{level}", preferredLevel)}
+                    </span>
                   </div>
                 )}
 
-                {mode === "signin" && existingUsers.length > 0 ? (
-                  <form onSubmit={handleSignInSubmit} className="space-y-4">
-                    <div>
-                      <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white">
-                        {tText(t.existingProfiles, language)}
-                      </h2>
-                    </div>
-
-                    <div className="space-y-2 max-h-56 overflow-y-auto">
-                      {existingUsers.map((u) => {
-                        const selected = selectedExistingId === u.id;
-                        return (
-                          <button
-                            key={u.id}
-                            type="button"
-                            onClick={() => setSelectedExistingId(u.id)}
-                            className={`w-full p-3.5 rounded-2xl border text-start transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                              selected
-                                ? "bg-blue-50/80 dark:bg-blue-950/40 border-[#2563EB] text-slate-900 dark:text-white"
-                                : "bg-slate-50 dark:bg-slate-900 border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-blue-300"
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="text-sm font-bold truncate">{u.name}</div>
-                              <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular mt-0.5">
-                                {u.level} · {u.stats.xp} XP
-                              </div>
-                            </div>
-                            {selected && (
-                              <Check className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full py-3.5 px-5 rounded-2xl bg-aulaviva-gradient text-white font-display font-bold text-sm shadow-lg shadow-blue-600/25 hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <span>{tText(t.loginButton, language)}</span>
-                      {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
-                    </button>
-                  </form>
-                ) : (
-                  <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                    <div>
-                      <label
-                        htmlFor="reg-name"
-                        className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5"
-                      >
-                        {tText(t.nameLabel, language)}
-                      </label>
-                      <input
-                        id="reg-name"
-                        type="text"
-                        value={name}
-                        onChange={(e) => {
-                          setName(e.target.value);
-                          if (error) setError("");
-                        }}
-                        placeholder={tText(t.namePlaceholder, language)}
-                        className="w-full px-4 py-3 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-                      />
-                      {error && (
-                        <p className="mt-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
-                          {error}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                        {tText(t.languageLabel, language)}
-                      </span>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {LANGUAGE_OPTIONS.map((opt) => {
-                          const active = language === opt.code;
-                          return (
-                            <button
-                              key={opt.code}
-                              type="button"
-                              onClick={() => handleLangSelect(opt.code)}
-                              className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all flex items-center justify-between whitespace-nowrap cursor-pointer ${
-                                active
-                                  ? "bg-[#2563EB] text-white border-[#2563EB] shadow-xs"
-                                  : "bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400"
-                              }`}
-                            >
-                              <span>{opt.native}</span>
-                              {active && <Check className="w-3.5 h-3.5 shrink-0" />}
-                            </button>
-                          );
-                        })}
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    disabled={googleLoading}
+                    onClick={() => void onGoogleSignIn()}
+                    className="w-full py-4 px-5 rounded-2xl bg-aulaviva-gradient hover:opacity-95 text-white font-display font-extrabold text-sm shadow-xl shadow-blue-700/25 transition-all flex items-center justify-center gap-3 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {googleLoading ? (
+                      <Loader2 className="w-5 h-5 animate-spin text-white shrink-0" />
+                    ) : (
+                      <div className="w-7 h-7 rounded-xl bg-white flex items-center justify-center shrink-0">
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+                          <path
+                            fill="#4285F4"
+                            d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                          />
+                          <path
+                            fill="#34A853"
+                            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                          />
+                          <path
+                            fill="#FBBC05"
+                            d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                          />
+                          <path
+                            fill="#EA4335"
+                            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                          />
+                        </svg>
                       </div>
-                    </div>
+                    )}
+                    <span>
+                      {googleLoading
+                        ? tText(t.googleSigningIn, language)
+                        : tText(t.googleSignInBtn, language)}
+                    </span>
+                    <Cloud className="w-4 h-4 text-amber-300 shrink-0" />
+                  </button>
 
-                    <div>
-                      <span className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                        {tText(t.levelLabel, language)}
-                      </span>
-                      <div className="grid grid-cols-4 gap-2">
-                        {CEFR_LEVELS.map((lvl) => {
-                          const active = level === lvl.code;
-                          return (
-                            <button
-                              key={lvl.code}
-                              type="button"
-                              onClick={() => setLevel(lvl.code)}
-                              title={tText(lvl.desc, language)}
-                              className={`py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
-                                active
-                                  ? "bg-aulaviva-gradient border-transparent text-white font-extrabold shadow-md shadow-blue-600/20"
-                                  : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-blue-400"
-                              }`}
-                            >
-                              <div className="text-sm font-mono-tabular font-bold">{lvl.code}</div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                        {tText(CEFR_LEVELS.find((l) => l.code === level)!.desc, language)}
-                      </p>
-                    </div>
+                  <div className="p-3.5 rounded-2xl bg-[#EEF5FF] dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-800/60 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <KeyRound className="w-4 h-4 text-[#1D4ED8] dark:text-sky-400 shrink-0 mt-0.5" />
+                    <span>{tText(t.googleSignInSub, language)}</span>
+                  </div>
 
-                    <button
-                      type="submit"
-                      className="w-full py-3.5 px-6 bg-aulaviva-gradient hover:opacity-95 text-white font-display font-bold text-sm rounded-2xl shadow-lg shadow-blue-600/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <UserPlus className="w-4 h-4 shrink-0" />
-                      <span>{tText(t.startButton, language)}</span>
-                      {isRtl ? (
-                        <ArrowLeft className="w-4 h-4 shrink-0" />
-                      ) : (
-                        <ArrowRight className="w-4 h-4 shrink-0" />
-                      )}
-                    </button>
-                  </form>
-                )}
+                  {googleError && (
+                    <p className="text-xs font-semibold text-center text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl px-3 py-2">
+                      {googleError}
+                    </p>
+                  )}
+                </div>
 
                 {/* Secondary Actions: 40-Question Placement Test + Quick Trial */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-700">
                   <button
                     type="button"
                     onClick={() => setMode("placement")}
-                    className="p-3.5 rounded-2xl bg-violet-50 dark:bg-violet-950/50 border border-violet-200/80 dark:border-violet-800/60 text-start hover:border-[#7C3AED] transition-colors cursor-pointer space-y-1"
+                    className="p-3.5 rounded-2xl bg-[#EEF5FF] dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-start hover:border-[#1D4ED8] transition-colors cursor-pointer space-y-1"
                   >
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#7C3AED] dark:text-violet-400">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#1D4ED8] dark:text-sky-400">
                       <Compass className="w-4 h-4 shrink-0" />
                       <span>{tText(t.placementTitle, language)}</span>
                     </div>
@@ -440,9 +293,9 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onQuickTrial(language)}
-                    className="p-3.5 rounded-2xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200/80 dark:border-orange-800/60 text-start hover:border-orange-400 transition-colors cursor-pointer space-y-1"
+                    className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-start hover:border-emerald-500 transition-colors cursor-pointer space-y-1"
                   >
-                    <div className="flex items-center gap-2 text-xs font-extrabold text-orange-600 dark:text-orange-400">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
                       <Sparkles className="w-4 h-4 shrink-0" />
                       <span>{tText(t.trialTitle, language)}</span>
                     </div>

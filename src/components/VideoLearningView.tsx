@@ -32,18 +32,22 @@ import {
   XCircle,
 } from "lucide-react";
 import { UI_STRINGS, tText } from "../i18n";
-import { addVideoAnalysis, recordActivity } from "../storage";
+import { addVideoAnalysis, clearVideoAnalyses, recordActivity } from "../storage";
 import type {
   UserProfile,
   VideoAnalysisResult,
   VideoPromptEvaluation,
 } from "../types";
+import { getApiAuthHeaders } from "../utils/apiAuth";
 import { speakSpanish } from "../utils/speech";
 import { parseTranscriptFile } from "../utils/transcriptParser";
 import { loadYouTubeIframeApi, type YTPlayerInstance } from "../utils/youtubePlayer";
+import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface VideoLearningViewProps {
   user: UserProfile;
+  isTrialRestricted?: boolean;
+  onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
 }
 
@@ -517,7 +521,12 @@ async function prepareHandwrittenImage(
   };
 }
 
-export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUpdateUser }) => {
+export const VideoLearningView: React.FC<VideoLearningViewProps> = ({
+  user,
+  isTrialRestricted = false,
+  onRequestUnlock,
+  onUpdateUser,
+}) => {
   const [videoUrl, setVideoUrl] = useState("");
   const [videoTitle, setVideoTitle] = useState("");
   const [transcript, setTranscript] = useState("");
@@ -530,6 +539,7 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
   const [errorMessage, setErrorMessage] = useState("");
   const [showSubtitleSiteGuide, setShowSubtitleSiteGuide] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [confirmClearHistory, setConfirmClearHistory] = useState(false);
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
@@ -872,11 +882,11 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
     try {
       const res = await fetch("/api/video/transcribe-upload", {
         method: "POST",
-        headers: {
+        headers: await getApiAuthHeaders({
           "Content-Type": "application/octet-stream",
           "x-file-mime": file.type || "video/mp4",
           "x-file-name": encodeURIComponent(file.name),
-        },
+        }),
         body: file,
       });
       const data = await res.json();
@@ -995,7 +1005,7 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
     try {
       const res = await fetch("/api/video/transcript", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ url: videoUrl }),
       });
       const data = await res.json();
@@ -1048,7 +1058,7 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
     try {
       const res = await fetch("/api/gemini/analyze-video", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           videoUrl: localMedia ? "" : videoUrl,
           videoTitle,
@@ -1175,7 +1185,7 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
     try {
       const res = await fetch("/api/gemini/evaluate-video-prompt", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           videoTitle: activeAnalysis.title,
           transcript: activeAnalysis.transcript,
@@ -1511,6 +1521,28 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
       </div>
     );
   };
+
+  if (isTrialRestricted) {
+    return (
+      <div className="space-y-6 screen-enter">
+        <div className="pb-6 border-b border-slate-200 dark:border-slate-800">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+            {tText(t.title, user.language)}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+            {tText(t.subtitle, user.language)}
+          </p>
+        </div>
+
+        <TrialExclusiveBanner
+          language={user.language}
+          title={tText(UI_STRINGS.trial.videosLockedTitle, user.language)}
+          description={tText(UI_STRINGS.trial.videosLockedDesc, user.language)}
+          onRequestUnlock={() => onRequestUnlock?.()}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 screen-enter">
@@ -2903,32 +2935,64 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
         </section>
       )}
 
-      {/* Collapsible Historial Button at the Very Bottom (Max 10) */}
+      {/* Collapsible Historial de vídeos analizados (Unlimited + Clear All) */}
       {user.stats.videoAnalyses.length > 0 && (
-        <div className="pt-2">
-          <button
-            type="button"
-            aria-expanded={showHistory}
-            onClick={() => setShowHistory((prev) => !prev)}
-            className="w-full px-5 py-3.5 bg-white dark:bg-slate-800 hover:border-[#2563EB] dark:hover:border-blue-500 border border-slate-100 dark:border-slate-700/80 rounded-2xl shadow-soft flex items-center justify-between gap-3 transition-colors cursor-pointer"
-          >
-            <span className="inline-flex items-center gap-2.5 text-sm font-extrabold text-slate-900 dark:text-white">
-              <History className="w-4 h-4 text-[#2563EB] dark:text-blue-400" />
-              <span>{tText(t.savedLibraryTitle, user.language)}</span>
-              <span className="text-xs font-mono-tabular px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                {Math.min(user.stats.videoAnalyses.length, 10)}/10
+        <div className="pt-2 space-y-2">
+          <div className="w-full px-4 sm:px-5 py-3 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-soft flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              aria-expanded={showHistory}
+              onClick={() => {
+                setShowHistory((prev) => !prev);
+                setConfirmClearHistory(false);
+              }}
+              className="flex-1 min-w-0 flex items-center justify-between gap-3 text-start cursor-pointer hover:text-[#1D4ED8] dark:hover:text-blue-400 transition-colors"
+            >
+              <span className="inline-flex items-center gap-2.5 text-sm font-extrabold text-slate-900 dark:text-white min-w-0">
+                <History className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
+                <span className="truncate">{tText(t.savedLibraryTitle, user.language)}</span>
+                <span className="text-xs font-mono-tabular px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-blue-300 border border-blue-200/80 dark:border-blue-800 shrink-0">
+                  {user.stats.videoAnalyses.length}
+                </span>
               </span>
-            </span>
-            {showHistory ? (
-              <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            )}
-          </button>
+              {showHistory ? (
+                <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirmClearHistory) {
+                  setConfirmClearHistory(true);
+                  return;
+                }
+                const clearedUser = clearVideoAnalyses(user);
+                onUpdateUser(clearedUser);
+                setConfirmClearHistory(false);
+                setShowHistory(false);
+                setActiveAnalysis(null);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                confirmClearHistory
+                  ? "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
+                  : "bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/70"
+              }`}
+            >
+              <Trash2 className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {confirmClearHistory
+                  ? tText(t.confirmClearHistory, user.language)
+                  : tText(t.clearAllHistory, user.language)}
+              </span>
+            </button>
+          </div>
 
           {showHistory && (
-            <div className="mt-2 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-2xl shadow-soft p-4 divide-y divide-slate-100 dark:divide-slate-700/70">
-              {user.stats.videoAnalyses.slice(0, 10).map((item) => (
+            <div className="bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl shadow-soft p-4 divide-y divide-slate-100 dark:divide-slate-700/70 max-h-96 overflow-y-auto">
+              {user.stats.videoAnalyses.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -2955,9 +3019,9 @@ export const VideoLearningView: React.FC<VideoLearningViewProps> = ({ user, onUp
                     });
                     playerCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
-                  className={`w-full py-2.5 text-start flex items-center justify-between gap-3 cursor-pointer hover:text-[#2563EB] dark:hover:text-blue-400 ${
+                  className={`w-full py-2.5 text-start flex items-center justify-between gap-3 cursor-pointer hover:text-[#1D4ED8] dark:hover:text-blue-400 ${
                     activeAnalysis?.id === item.id
-                      ? "text-[#2563EB] dark:text-blue-400 font-bold"
+                      ? "text-[#1D4ED8] dark:text-blue-400 font-bold"
                       : "text-slate-700 dark:text-slate-200"
                   }`}
                 >

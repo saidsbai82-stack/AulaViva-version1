@@ -48,6 +48,18 @@ export function buildDefaultDailyTasks(level: CefrLevel): DailyTask[] {
       xp: 35,
     },
     {
+      id: `task_vocabulary_${level}`,
+      title: {
+        ar: `استكشاف مجال مفردات وعبارات شائعة (${level})`,
+        es: `Explorar 1 campo temático en Vocabulario (${level})`,
+        en: `Explore 1 Vocabulario thematic field (${level})`,
+        fr: `Explorer 1 champ thématique dans Vocabulario (${level})`,
+      },
+      targetSection: "vocabulary",
+      completed: false,
+      xp: 25,
+    },
+    {
       id: `task_reading_${level}`,
       title: {
         ar: `قراءة نص في Comprensión escrita وحل الأسئلة`,
@@ -74,10 +86,10 @@ export function buildDefaultDailyTasks(level: CefrLevel): DailyTask[] {
     {
       id: `task_production_${level}`,
       title: {
-        ar: `كتابة فقرة أو مهمة وساطة في Producción y mediación`,
-        es: `Enviar 1 tarea en Producción y mediación`,
-        en: `Submit 1 Producción y mediación task`,
-        fr: `Réaliser 1 tâche de Producción y mediación`,
+        ar: `كتابة فقرة أو مهمة وساطة في Expresión escrita y mediación`,
+        es: `Enviar 1 tarea en Expresión escrita y mediación`,
+        en: `Submit 1 Expresión escrita y mediación task`,
+        fr: `Réaliser 1 tâche d'Expresión escrita y mediación`,
       },
       targetSection: "production",
       completed: false,
@@ -164,16 +176,16 @@ export function saveUsers(users: UserProfile[]): void {
   try {
     localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
   } catch {
-    // Trim older saved transcripts if localStorage quota is exceeded
+    // Compact transcripts only if localStorage quota is exceeded
     try {
       const compacted = users.map((u) => ({
         ...u,
         stats: {
           ...u.stats,
-          videoAnalyses: (u.stats.videoAnalyses || []).slice(0, 12).map((v, idx) =>
+          videoAnalyses: (u.stats.videoAnalyses || []).map((v, idx) =>
             idx === 0
               ? { ...v, transcript: (v.transcript || "").slice(0, 30000) }
-              : { ...v, transcript: (v.transcript || "").slice(0, 6000) }
+              : { ...v, transcript: (v.transcript || "").slice(0, 4000) }
           ),
         },
       }));
@@ -196,13 +208,19 @@ export function setActiveUserId(userId: string | null): void {
   }
 }
 
-export function createUserProfile(name: string, language: UiLanguage, level: CefrLevel): UserProfile {
+export function createUserProfile(
+  name: string,
+  language: UiLanguage,
+  level: CefrLevel,
+  isTrial = false
+): UserProfile {
   const today = getTodayKey();
   const profile: UserProfile = {
     id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     name: name.trim(),
     language,
     level,
+    ...(isTrial ? { isTrial: true } : {}),
     createdAt: new Date().toISOString(),
     dailyTasksDate: today,
     dailyTasks: buildDefaultDailyTasks(level),
@@ -220,6 +238,16 @@ export function updateUserInStorage(updatedUser: UserProfile): UserProfile[] {
   const users = loadUsers();
   const next = users.map((u) => (u.id === updatedUser.id ? updatedUser : u));
   saveUsers(next);
+  return next;
+}
+
+export function deleteUserFromStorage(userId: string): UserProfile[] {
+  const users = loadUsers();
+  const next = users.filter((u) => u.id !== userId);
+  saveUsers(next);
+  if (getActiveUserId() === userId) {
+    setActiveUserId(null);
+  }
   return next;
 }
 
@@ -284,8 +312,50 @@ export function addVideoAnalysis(user: UserProfile, analysis: VideoAnalysisResul
     ...user,
     stats: {
       ...recordActivity(user.stats, { xpEarned: 30, activityCount: 1 }),
-      videoAnalyses: [analysis, ...filtered].slice(0, 10),
+      videoAnalyses: [analysis, ...filtered],
     },
   };
   return markDailyTaskBySection(withActivity, "videos");
 }
+
+export function clearVideoAnalyses(user: UserProfile): UserProfile {
+  return {
+    ...user,
+    stats: {
+      ...user.stats,
+      videoAnalyses: [],
+    },
+  };
+}
+
+const STORAGE_VOCAB_PREFIX = "aulaviva_vocab_progress_v1_";
+
+export function loadVocabularyScores(userId: string): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_VOCAB_PREFIX}${userId}`);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, number>;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveVocabularyDomainScore(
+  userId: string,
+  domainId: string,
+  pct: number
+): Record<string, number> {
+  const prev = loadVocabularyScores(userId);
+  const next: Record<string, number> = {
+    ...prev,
+    [domainId]: Math.max(prev[domainId] ?? 0, Math.min(100, Math.max(0, Math.round(pct)))),
+  };
+  try {
+    localStorage.setItem(`${STORAGE_VOCAB_PREFIX}${userId}`, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+  return next;
+}
+

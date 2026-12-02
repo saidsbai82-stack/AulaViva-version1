@@ -5,9 +5,11 @@ export type CefrLevel = "A1" | "A2" | "B1" | "B2";
 export type NavSection =
   | "dashboard"
   | "grammar"
+  | "vocabulary"
   | "reading"
   | "listening"
   | "production"
+  | "dictionary"
   | "videos";
 
 export type LocalizedText = Record<UiLanguage, string>;
@@ -152,8 +154,12 @@ export interface UserStats {
 export interface UserProfile {
   id: string;
   name: string;
+  email?: string;
+  photoUrl?: string;
+  isCloud?: boolean;
   language: UiLanguage;
   level: CefrLevel;
+  isTrial?: boolean;
   createdAt: string;
   dailyTasksDate: string;
   dailyTasks: DailyTask[];
@@ -293,3 +299,49 @@ export interface CuratedVideoSample {
   channel: string;
   transcript: string;
 }
+
+export interface VocabularySourceRef {
+  kind: "reading" | "listening";
+  id: string;
+  title: string;
+}
+
+export interface VocabularyWord {
+  term: string;
+  pos: string;
+  meaning: LocalizedText;
+  example: string;
+  exampleTranslation: LocalizedText;
+}
+
+export interface VocabularyPhrase {
+  spanish: string;
+  register: string;
+  meaning: LocalizedText;
+  usage: LocalizedText;
+}
+
+export interface VocabularyDomain {
+  id: string;
+  level: CefrLevel;
+  numberInLevel: number;
+  title: LocalizedText;
+  summary: LocalizedText;
+  relatedSources: VocabularySourceRef[];
+  words: VocabularyWord[];
+  phrases: VocabularyPhrase[];
+}
+
+export interface DictionaryEntry {
+  id: string;
+  spanish: string;
+  pos: string;
+  level: CefrLevel;
+  kind: "word" | "phrase";
+  domainTitle?: LocalizedText;
+  translations: LocalizedText;
+  example?: string;
+  exampleTranslations?: LocalizedText;
+  notes?: LocalizedText;
+}
+

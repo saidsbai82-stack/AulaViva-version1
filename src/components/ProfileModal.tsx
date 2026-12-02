@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, Compass, Moon, RotateCcw, Sun, UserPlus, X } from "lucide-react";
+import { Check, Cloud, Compass, LogIn, Moon, RotateCcw, Sun, Trash2, X } from "lucide-react";
 import { CEFR_LEVELS, LANGUAGE_OPTIONS, UI_STRINGS, tText } from "../i18n";
 import { buildDefaultDailyTasks, createEmptyStats } from "../storage";
 import type { CefrLevel, UiLanguage, UserProfile } from "../types";
@@ -7,29 +7,30 @@ import { PlacementTest } from "./PlacementTest";
 
 interface ProfileModalProps {
   user: UserProfile;
-  allUsers: UserProfile[];
   darkMode: boolean;
+  isTrialRestricted?: boolean;
+  onRequestUnlock?: () => void;
   onToggleDarkMode: () => void;
   onClose: () => void;
   onUpdateUser: (updated: UserProfile) => void;
-  onSwitchUser: (userId: string) => void;
-  onCreateNewUser: () => void;
+  onDeleteUser: (userId: string) => void;
 }
 
 export const ProfileModal: React.FC<ProfileModalProps> = ({
   user,
-  allUsers,
   darkMode,
+  isTrialRestricted = false,
+  onRequestUnlock,
   onToggleDarkMode,
   onClose,
   onUpdateUser,
-  onSwitchUser,
-  onCreateNewUser,
+  onDeleteUser,
 }) => {
   const [name, setName] = useState(user.name);
   const [language, setLanguage] = useState<UiLanguage>(user.language);
   const [level, setLevel] = useState<CefrLevel>(user.level);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDeleteCloud, setConfirmDeleteCloud] = useState(false);
   const [showPlacement, setShowPlacement] = useState(false);
 
   const t = UI_STRINGS.profile;
@@ -96,6 +97,60 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           />
         ) : (
           <>
+            {user.isCloud && (
+              <div className="p-3.5 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-800/60 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {user.photoUrl ? (
+                    <img
+                      src={user.photoUrl}
+                      alt={user.name}
+                      referrerPolicy="no-referrer"
+                      className="w-10 h-10 rounded-xl object-cover border border-emerald-200 dark:border-emerald-700 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
+                      <Cloud className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                      <Cloud className="w-3.5 h-3.5 shrink-0" />
+                      <span>{tText(t.cloudSynced, user.language)}</span>
+                    </div>
+                    {user.email && (
+                      <div className="text-xs text-slate-600 dark:text-slate-300 truncate mt-0.5">
+                        {user.email}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!confirmDeleteCloud) {
+                      setConfirmDeleteCloud(true);
+                      return;
+                    }
+                    setConfirmDeleteCloud(false);
+                    onDeleteUser(user.id);
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    confirmDeleteCloud
+                      ? "bg-rose-600 text-white"
+                      : "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60"
+                  }`}
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {confirmDeleteCloud
+                      ? tText(t.confirmDeleteUser, user.language)
+                      : tText(t.deleteCloudAccount, user.language)}
+                  </span>
+                </button>
+              </div>
+            )}
+
             <form onSubmit={handleSave} className="space-y-5">
               <div>
                 <label htmlFor="edit-name" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -138,14 +193,28 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                     {tText(UI_STRINGS.onboarding.levelLabel, user.language)}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowPlacement(true)}
-                    className="text-xs font-bold text-[#7C3AED] dark:text-violet-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>{tText(t.retakePlacement, language)}</span>
-                  </button>
+                  {isTrialRestricted && onRequestUnlock ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onRequestUnlock();
+                      }}
+                      className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>{tText(UI_STRINGS.trial.unlockBtn, user.language)}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowPlacement(true)}
+                      className="text-xs font-bold text-[#7C3AED] dark:text-violet-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>{tText(t.retakePlacement, language)}</span>
+                    </button>
+                  )}
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   {CEFR_LEVELS.map((lvl) => (
@@ -153,19 +222,18 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       key={lvl.code}
                       type="button"
                       onClick={() => setLevel(lvl.code)}
-                      className={`py-2.5 text-sm font-mono-tabular font-extrabold rounded-xl border transition-all cursor-pointer ${
+                      className={`py-2.5 text-sm font-mono-tabular font-extrabold rounded-xl border transition-all flex items-center justify-center gap-1 cursor-pointer ${
                         level === lvl.code
                           ? "bg-aulaviva-gradient text-white border-transparent shadow-md shadow-blue-600/20"
                           : "bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400"
                       }`}
                     >
-                      {lvl.code}
+                      <span>{lvl.code}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Modo oscuro inside Configuración */}
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-950/70 flex items-center justify-center text-[#7C3AED] dark:text-violet-400 shrink-0">
@@ -212,51 +280,6 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 {tText(t.saveChanges, user.language)}
               </button>
             </form>
-
-            {/* Local User Profiles Switcher */}
-            <div className="pt-5 border-t border-slate-100 dark:border-slate-700 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  {tText(t.switchUser, user.language)}
-                </span>
-                <button
-                  type="button"
-                  onClick={onCreateNewUser}
-                  className="text-xs font-bold text-[#2563EB] dark:text-blue-400 hover:underline flex items-center gap-1.5 cursor-pointer"
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>{tText(t.newUser, user.language)}</span>
-                </button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {allUsers.map((u) => {
-                  const isCurrent = u.id === user.id;
-                  return (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => {
-                        onSwitchUser(u.id);
-                        onClose();
-                      }}
-                      className={`p-3 rounded-2xl border text-start transition-colors flex items-center justify-between cursor-pointer ${
-                        isCurrent
-                          ? "border-[#2563EB] bg-blue-50/70 dark:bg-blue-950/40"
-                          : "border-slate-200 dark:border-slate-700 hover:border-blue-300"
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">{u.name}</div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                          {u.level} · {u.stats.xp} XP
-                        </div>
-                      </div>
-                      {isCurrent && <Check className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             <div className="pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
               <button

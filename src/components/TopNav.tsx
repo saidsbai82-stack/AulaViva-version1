@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  BookOpen,
-  FileText,
+  Cloud,
   Flame,
-  Headphones,
   Home,
+  LogIn,
   LogOut,
+  Maximize2,
   Menu,
-  PenTool,
+  Minimize2,
+  ShieldCheck,
   Star,
   User,
-  Video,
   X,
 } from "lucide-react";
 import { UI_STRINGS, tText } from "../i18n";
@@ -20,91 +20,271 @@ import { BrandCrest } from "./BrandCrest";
 interface TopNavProps {
   user: UserProfile;
   activeSection: NavSection;
+  isTrialRestricted?: boolean;
+  isAdmin?: boolean;
+  pendingAccessCount?: number;
+  onOpenAdminAccess?: () => void;
+  onRequestUnlock?: () => void;
   onNavigate: (section: NavSection) => void;
   onOpenProfileModal: () => void;
   onLogout: () => void;
 }
 
-const MODULE_NAV_ITEMS: {
-  id: Exclude<NavSection, "dashboard">;
-  key: keyof typeof UI_STRINGS.nav;
-  icon: React.FC<{ className?: string }>;
-  accentBg: string;
-}[] = [
-  { id: "grammar", key: "grammar", icon: BookOpen, accentBg: "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400" },
-  { id: "reading", key: "reading", icon: FileText, accentBg: "bg-violet-50 dark:bg-violet-950/60 text-[#7C3AED] dark:text-violet-400" },
-  { id: "listening", key: "listening", icon: Headphones, accentBg: "bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400" },
-  { id: "production", key: "production", icon: PenTool, accentBg: "bg-orange-50 dark:bg-orange-950/60 text-orange-600 dark:text-orange-400" },
-  { id: "videos", key: "videos", icon: Video, accentBg: "bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400" },
-];
-
-const DRAWER_NAV_ITEMS: {
+interface SectionNavItem {
   id: NavSection;
   key: keyof typeof UI_STRINGS.nav;
-  icon: React.FC<{ className?: string }>;
-  accentBg: string;
-}[] = [
-  { id: "dashboard", key: "dashboard", icon: Home, accentBg: "bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-400" },
-  ...MODULE_NAV_ITEMS,
+  iconSrc?: string;
+  imgScaleClass?: string;
+}
+
+const TOP_SECTION_ITEMS: SectionNavItem[] = [
+  {
+    id: "grammar",
+    key: "grammar",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_h333k0h333k0h333_0dd5cd5f.jpg",
+    imgScaleClass: "scale-[1.18]",
+  },
+  {
+    id: "vocabulary",
+    key: "vocabulary",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_h333k0h333k0h333__1__2b619c6f.jpg",
+    imgScaleClass: "scale-[1.18]",
+  },
+  {
+    id: "listening",
+    key: "listening",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_h333k0h333k0h333__2__34405e11.jpg",
+    imgScaleClass: "scale-[1.18]",
+  },
+  {
+    id: "reading",
+    key: "reading",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_h333k0h333k0h333__3__ace7eb15.jpg",
+    imgScaleClass: "scale-[1.18]",
+  },
+  {
+    id: "production",
+    key: "production",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_4kq9b4kq9b4kq9b4_03e10415.jpg",
+    imgScaleClass: "scale-[1.24]",
+  },
+  {
+    id: "dictionary",
+    key: "dictionary",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_4kq9b4kq9b4kq9b4__1__c9ccfbc0.jpg",
+    imgScaleClass: "scale-[1.24]",
+  },
+  {
+    id: "videos",
+    key: "videos",
+    iconSrc: "/assets/aistudio/Gemini_Generated_Image_4kq9b4kq9b4kq9b4__2__8fa14f35.jpg",
+    imgScaleClass: "scale-[1.24]",
+  },
+];
+
+const DRAWER_NAV_ITEMS: SectionNavItem[] = [
+  { id: "dashboard", key: "dashboard" },
+  ...TOP_SECTION_ITEMS,
 ];
 
 export const TopNav: React.FC<TopNavProps> = ({
   user,
   activeSection,
+  isTrialRestricted = false,
+  isAdmin = false,
+  pendingAccessCount = 0,
+  onOpenAdminAccess,
+  onRequestUnlock,
   onNavigate,
   onOpenProfileModal,
   onLogout,
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    syncFullscreen();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+    };
+  }, []);
+
+  const handleToggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } else if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore if browser/iframe blocks fullscreen
+    }
+  };
 
   const handleSelect = (section: NavSection) => {
     onNavigate(section);
     setDrawerOpen(false);
   };
 
+  const fullscreenLabel = isFullscreen
+    ? tText(UI_STRINGS.nav.exitFullscreen, user.language)
+    : tText(UI_STRINGS.nav.enterFullscreen, user.language);
+
+  const renderIconOnlyModules = () => (
+    <nav aria-label="Sections navigation" className="flex items-center justify-center gap-1.5 sm:gap-2">
+      {TOP_SECTION_ITEMS.map((item) => {
+        const active = activeSection === item.id;
+        const label = tText(UI_STRINGS.nav[item.key], user.language);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => handleSelect(item.id)}
+            aria-label={label}
+            title={label}
+            className={`group relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
+              active
+                ? "ring-2 ring-[#1D4ED8] dark:ring-sky-400 ring-offset-2 ring-offset-[#F4F9FF] dark:ring-offset-slate-900 shadow-md shadow-blue-700/25 scale-105"
+                : "border border-slate-200/80 dark:border-slate-700/80 hover:scale-105 hover:ring-2 hover:ring-[#1D4ED8]/50 dark:hover:ring-sky-400/50 shadow-2xs"
+            }`}
+          >
+            <span className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-white flex items-center justify-center">
+              <img
+                src={item.iconSrc}
+                alt=""
+                draggable={false}
+                className={`w-full h-full object-cover ${item.imgScaleClass || "scale-110"} select-none`}
+              />
+            </span>
+            <span
+              role="tooltip"
+              className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 whitespace-nowrap px-2.5 py-1 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold shadow-lg"
+            >
+              {label}
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+
   return (
     <>
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 bg-[#F4F9FF]/90 dark:bg-slate-900/90 backdrop-blur-lg border-b border-blue-100/80 dark:border-slate-800 transition-colors">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Zone 1: Brand Crest + AulaViva Wordmark */}
           <button
             type="button"
             onClick={() => handleSelect("dashboard")}
-            className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xl"
+            className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-xl"
           >
             <BrandCrest className="w-9 h-9" />
             <div className="leading-tight">
               <span className="font-display font-extrabold text-xl tracking-tight text-slate-900 dark:text-white">
                 Aula<span className="text-aulaviva-gradient">Viva</span>
               </span>
-              <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-orange-500">
+              <span className="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
                 Español A1 – B2
               </span>
             </div>
           </button>
 
-          {/* Zone 2: Quick Stats + Active User Pill + Drawer Trigger */}
+          {/* Zone 2 (Desktop): Top Icon-Only Section Bar with Hover Labels */}
+          <div className="hidden xl:flex items-center justify-center">
+            {renderIconOnlyModules()}
+          </div>
+
+          {/* Zone 3: XP/Streak + Fullscreen Toggle (Desktop) + User Profile Pill + Drawer Trigger */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-2.5 text-xs font-mono-tabular font-bold bg-orange-50 dark:bg-orange-950/50 border border-orange-200/80 dark:border-orange-800/60 rounded-2xl px-3 py-1.5 whitespace-nowrap shrink-0">
+            <div className="hidden sm:flex items-center gap-2.5 text-xs font-mono-tabular font-bold bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-300/90 dark:border-amber-600/60 rounded-full px-3.5 py-1 whitespace-nowrap shrink-0 shadow-2xs">
               <span className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400">
                 <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
                 {user.stats.streakDays}
               </span>
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">·</span>
-              <span className="inline-flex items-center gap-1 text-[#2563EB] dark:text-blue-400">
-                <Star className="w-3.5 h-3.5" />
+              <span aria-hidden="true" className="text-amber-300 dark:text-amber-700">·</span>
+              <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
+                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                 {user.stats.xp} XP
               </span>
             </div>
 
+            {isAdmin && onOpenAdminAccess && (
+              <button
+                type="button"
+                onClick={onOpenAdminAccess}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 hover:bg-amber-200/80 dark:hover:bg-amber-900/70 border border-amber-300/80 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                <span className="hidden sm:inline">{tText(UI_STRINGS.googleAccess.adminNavBtn, user.language)}</span>
+                {pendingAccessCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-mono-tabular leading-none">
+                    {pendingAccessCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            {isTrialRestricted && onRequestUnlock && (
+              <button
+                type="button"
+                onClick={onRequestUnlock}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-aulaviva-amber hover:brightness-105 text-slate-950 text-xs font-extrabold shadow-sm shadow-amber-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5 shrink-0" />
+                <span>{tText(UI_STRINGS.trial.navUnlockPill, user.language)}</span>
+              </button>
+            )}
+
+            {/* Desktop Fullscreen Toggle */}
+            <button
+              type="button"
+              onClick={() => void handleToggleFullscreen()}
+              aria-label={fullscreenLabel}
+              title={fullscreenLabel}
+              className="group relative hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full bg-white dark:bg-slate-800 hover:bg-blue-50/90 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-[#1D4ED8] dark:hover:text-blue-300 shadow-2xs transition-colors shrink-0 cursor-pointer"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+              <span
+                role="tooltip"
+                className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 whitespace-nowrap px-2.5 py-1 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold shadow-lg"
+              >
+                {fullscreenLabel}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenProfileModal}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-slate-50 dark:bg-slate-800 hover:bg-blue-50/70 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 hover:bg-blue-50/80 dark:hover:bg-slate-700 border border-blue-200/80 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 shadow-2xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <User className="w-4 h-4 text-[#2563EB] dark:text-violet-400 shrink-0" />
+              {user.photoUrl ? (
+                <img
+                  src={user.photoUrl}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  className="w-5 h-5 rounded-full object-cover shrink-0 border border-blue-200 dark:border-slate-600"
+                />
+              ) : (
+                <User className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
+              )}
               <span className="max-w-[96px] truncate">{user.name}</span>
-              <span className="px-1.5 py-0.5 rounded-lg bg-blue-100/80 dark:bg-violet-950/70 font-mono-tabular text-[11px] font-bold text-[#2563EB] dark:text-violet-300">
+              {user.isCloud && (
+                <Cloud
+                  className="w-3.5 h-3.5 text-emerald-500 shrink-0"
+                  aria-label={tText(UI_STRINGS.profile.cloudSynced, user.language)}
+                />
+              )}
+              <span className="px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/80 font-mono-tabular text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300">
                 {user.level}
               </span>
             </button>
@@ -113,50 +293,18 @@ export const TopNav: React.FC<TopNavProps> = ({
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={tText(UI_STRINGS.profile.menuLabel, user.language)}
-              className="p-2.5 rounded-2xl bg-aulaviva-gradient hover:opacity-95 text-white shadow-md shadow-blue-600/20 transition-all cursor-pointer shrink-0"
+              className="p-2.5 rounded-full bg-aulaviva-gradient hover:opacity-95 text-white shadow-md shadow-blue-700/20 transition-all cursor-pointer shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
           </div>
         </div>
-      </header>
 
-      {/* Persistent Bottom Navigation Bar — 5 Learning Modules (Mobile & Desktop) */}
-      <nav
-        aria-label="Modules navigation"
-        className="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-1.5 sm:px-4 py-1.5 sm:py-2 transition-colors shadow-[0_-6px_24px_-8px_rgba(15,23,42,0.12)]"
-      >
-        <div className="grid grid-cols-5 items-stretch gap-1 sm:gap-2 max-w-5xl mx-auto">
-          {MODULE_NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeSection === item.id;
-            const label = tText(UI_STRINGS.nav[item.key], user.language);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelect(item.id)}
-                className={`flex flex-col items-center justify-center gap-1 py-1 sm:py-1.5 px-1 sm:px-2 rounded-2xl transition-all cursor-pointer ${
-                  active
-                    ? "bg-blue-50/90 dark:bg-violet-950/70 text-[#2563EB] dark:text-violet-300 shadow-2xs"
-                    : "text-slate-500 dark:text-slate-400 hover:text-[#2563EB] dark:hover:text-violet-300 hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                }`}
-              >
-                <div
-                  className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full transition-colors ${
-                    active ? "bg-blue-100/90 dark:bg-violet-900/80" : ""
-                  }`}
-                >
-                  <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-                </div>
-                <span className="text-[10px] sm:text-xs font-semibold leading-tight text-center line-clamp-2">
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+        {/* Sub-bar at top for tablet/mobile screens (< xl) — Icon-Only Section Bar with Hover/Focus Labels */}
+        <div className="xl:hidden border-t border-blue-100/70 dark:border-slate-800/80 px-2 sm:px-3 py-1.5 flex items-center justify-center">
+          {renderIconOnlyModules()}
         </div>
-      </nav>
+      </header>
 
       {/* Slide-out Navigation Drawer */}
       {drawerOpen && (
@@ -181,18 +329,29 @@ export const TopNav: React.FC<TopNavProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <div className="text-end min-w-0">
                   <div className="text-sm font-bold text-white truncate">{user.name}</div>
+                  {user.email && (
+                    <div className="text-[11px] text-blue-100/90 truncate">{user.email}</div>
+                  )}
                   <div className="text-xs font-mono-tabular text-blue-100">
                     {user.level} · {user.stats.xp} XP
                   </div>
                 </div>
-                <BrandCrest className="w-11 h-11" />
+                {user.photoUrl ? (
+                  <img
+                    src={user.photoUrl}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    className="w-11 h-11 rounded-2xl object-cover border-2 border-white/40 shrink-0"
+                  />
+                ) : (
+                  <BrandCrest className="w-11 h-11" />
+                )}
               </div>
             </div>
 
             {/* Drawer Navigation Cards */}
             <div className="p-4 space-y-2.5 flex-1">
               {DRAWER_NAV_ITEMS.map((item) => {
-                const Icon = item.icon;
                 const active = activeSection === item.id;
                 return (
                   <button
@@ -201,8 +360,8 @@ export const TopNav: React.FC<TopNavProps> = ({
                     onClick={() => handleSelect(item.id)}
                     className={`w-full p-3.5 rounded-2xl border text-start transition-all flex items-center justify-between gap-3 cursor-pointer ${
                       active
-                        ? "bg-blue-50 dark:bg-violet-950/60 border-[#2563EB] dark:border-violet-500 text-slate-900 dark:text-white shadow-soft"
-                        : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 hover:border-blue-300 dark:hover:border-violet-600"
+                        ? "bg-blue-50 dark:bg-blue-950/60 border-[#1D4ED8] dark:border-sky-500 text-slate-900 dark:text-white shadow-soft"
+                        : "bg-white dark:bg-slate-800 border-blue-100/80 dark:border-slate-700/80 text-slate-800 dark:text-slate-100 hover:border-blue-300 dark:hover:border-sky-600"
                     }`}
                   >
                     <div className="min-w-0">
@@ -210,12 +369,48 @@ export const TopNav: React.FC<TopNavProps> = ({
                         {tText(UI_STRINGS.nav[item.key], user.language)}
                       </div>
                     </div>
-                    <div className={`w-10 h-10 rounded-2xl ${item.accentBg} flex items-center justify-center shrink-0`}>
-                      <Icon className="w-5 h-5" />
-                    </div>
+                    {item.iconSrc ? (
+                      <div className="w-10 h-10 rounded-2xl overflow-hidden bg-white border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0">
+                        <img
+                          src={item.iconSrc}
+                          alt=""
+                          draggable={false}
+                          className={`w-full h-full object-cover ${item.imgScaleClass || "scale-110"}`}
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <Home className="w-5 h-5" />
+                      </div>
+                    )}
                   </button>
                 );
               })}
+
+              {isAdmin && onOpenAdminAccess && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    onOpenAdminAccess();
+                  }}
+                  className="w-full p-3.5 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 hover:border-amber-400 text-start transition-all flex items-center justify-between gap-3 cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                      {tText(UI_STRINGS.googleAccess.adminNavBtn, user.language)}
+                    </span>
+                    {pendingAccessCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-mono-tabular font-bold">
+                        {pendingAccessCount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-900/60 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                </button>
+              )}
 
               {/* Profile / Configuration Settings Card */}
               <button

@@ -1,17 +1,31 @@
-import React, { useState } from "react";
-import { CheckCircle2, Loader2, Send, Volume2 } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { CheckCircle2, Loader2, Lock, Send, Sparkles, Trash2, Volume2 } from "lucide-react";
 import { PRODUCTION_TASKS } from "../data/curriculum";
 import { UI_STRINGS, tText } from "../i18n";
+import { loadGeneratedContent, updateGeneratedContent } from "../services/generatedContent";
 import { addProductionSubmission } from "../storage";
-import type { ProductionEvaluation, ProductionTask, UserProfile } from "../types";
+import type { CefrLevel, ProductionEvaluation, ProductionTask, UserProfile } from "../types";
+import { formatAiErrorMessage } from "../utils/aiErrors";
+import { getApiAuthHeaders } from "../utils/apiAuth";
 import { speakSpanish } from "../utils/speech";
+import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface ProductionViewProps {
   user: UserProfile;
+  isTrialRestricted?: boolean;
+  onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
 }
 
-export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUser }) => {
+export const ProductionView: React.FC<ProductionViewProps> = ({
+  user,
+  isTrialRestricted = false,
+  onRequestUnlock,
+  onUpdateUser,
+}) => {
+  const [generatedTasks, setGeneratedTasks] = useState<ProductionTask[]>(() =>
+    loadGeneratedContent(user.id).productionTasks
+  );
   const [filter, setFilter] = useState<"all" | "production" | "mediation">("all");
   const [levelFilter, setLevelFilter] = useState<"all" | "A1" | "A2" | "B1" | "B2">("all");
   const [selectedTask, setSelectedTask] = useState<ProductionTask>(PRODUCTION_TASKS[0]);
@@ -20,17 +34,40 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
   const [errorMsg, setErrorMsg] = useState("");
   const [latestEvaluation, setLatestEvaluation] = useState<ProductionEvaluation | null>(null);
 
+  const [genType, setGenType] = useState<"production" | "mediation">("production");
+  const [genTopic, setGenTopic] = useState("");
+  const [generatingTask, setGeneratingTask] = useState(false);
+  const [genError, setGenError] = useState("");
+
+  useEffect(() => {
+    setGeneratedTasks(loadGeneratedContent(user.id).productionTasks);
+  }, [user.id]);
+
+  const allTasks = useMemo(
+    () => [...generatedTasks, ...PRODUCTION_TASKS],
+    [generatedTasks]
+  );
+
   const t = UI_STRINGS.production;
 
-  const filteredTasks = PRODUCTION_TASKS.filter((task) => {
+  const freeTrialTaskIds = new Set<string>();
+  (["A1", "A2", "B1", "B2"] as const).forEach((lvl) => {
+    const first = PRODUCTION_TASKS.find((task) => task.level === lvl);
+    if (first) freeTrialTaskIds.add(first.id);
+  });
+  const isTaskLocked = (task: ProductionTask) =>
+    isTrialRestricted && !freeTrialTaskIds.has(task.id);
+
+  const filteredTasks = allTasks.filter((task) => {
     const matchesType = filter === "all" || task.type === filter;
     const matchesLevel = levelFilter === "all" || task.level === levelFilter;
     return matchesType && matchesLevel;
   });
 
   const activeTask =
-    filteredTasks.find((task) => task.id === selectedTask.id) ||
-    filteredTasks[0] ||
+    filteredTasks.find((task) => task.id === selectedTask.id && !isTaskLocked(task)) ||
+    filteredTasks.find((task) => !isTaskLocked(task)) ||
+    allTasks.find((task) => !isTaskLocked(task)) ||
     PRODUCTION_TASKS[0];
 
   const wordCount = responseText
@@ -39,6 +76,10 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
     .filter(Boolean).length;
 
   const handleSelectTask = (task: ProductionTask) => {
+    if (isTaskLocked(task)) {
+      onRequestUnlock?.();
+      return;
+    }
     setSelectedTask(task);
     setResponseText("");
     setLatestEvaluation(null);
@@ -47,25 +88,91 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
 
   const handleSelectLevelFilter = (nextLevel: "all" | "A1" | "A2" | "B1" | "B2") => {
     setLevelFilter(nextLevel);
-    const nextList = PRODUCTION_TASKS.filter((task) => {
+    const nextList = allTasks.filter((task) => {
       const matchesType = filter === "all" || task.type === filter;
       const matchesLevel = nextLevel === "all" || task.level === nextLevel;
       return matchesType && matchesLevel;
     });
-    if (nextList.length > 0 && !nextList.some((task) => task.id === selectedTask.id)) {
-      handleSelectTask(nextList[0]);
+    const preferred = nextList.find((task) => !isTaskLocked(task));
+    if (preferred && !nextList.some((task) => task.id === selectedTask.id && !isTaskLocked(task))) {
+      handleSelectTask(preferred);
     }
   };
 
   const handleSelectTypeFilter = (nextType: "all" | "production" | "mediation") => {
     setFilter(nextType);
-    const nextList = PRODUCTION_TASKS.filter((task) => {
+    if (nextType === "production" || nextType === "mediation") {
+      setGenType(nextType);
+    }
+    const nextList = allTasks.filter((task) => {
       const matchesType = nextType === "all" || task.type === nextType;
       const matchesLevel = levelFilter === "all" || task.level === levelFilter;
       return matchesType && matchesLevel;
     });
-    if (nextList.length > 0 && !nextList.some((task) => task.id === selectedTask.id)) {
-      handleSelectTask(nextList[0]);
+    const preferred = nextList.find((task) => !isTaskLocked(task));
+    if (preferred && !nextList.some((task) => task.id === selectedTask.id && !isTaskLocked(task))) {
+      handleSelectTask(preferred);
+    }
+  };
+
+  const handleGenerateTask = async () => {
+    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
+    const targetType = filter === "all" ? genType : filter;
+    setGeneratingTask(true);
+    setGenError("");
+    try {
+      const res = await fetch("/api/gemini/generate-production", {
+        method: "POST",
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          userLevel: targetLevel,
+          taskType: targetType,
+          topic: genTopic.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not generate task.");
+
+      const newTask: ProductionTask = {
+        id: `prod-ai-${Date.now()}`,
+        level: targetLevel,
+        type: targetType,
+        title: String(data.title || genTopic.trim() || "Nueva tarea"),
+        scenario: data.scenario || { ar: "", es: "", en: "", fr: "" },
+        instructions: data.instructions || { ar: "", es: "", en: "", fr: "" },
+        ...(targetType === "mediation" && typeof data.sourceText === "string" && data.sourceText.trim()
+          ? { sourceText: data.sourceText.trim() }
+          : {}),
+        minWords: Number(data.minWords) || 80,
+        maxWords: Number(data.maxWords) || 140,
+        connectors: Array.isArray(data.connectors) ? data.connectors.map(String) : [],
+        rubric: Array.isArray(data.rubric) ? data.rubric : [],
+      };
+
+      const nextSaved = updateGeneratedContent(user.id, (prev) => ({
+        ...prev,
+        productionTasks: [newTask, ...prev.productionTasks],
+      }));
+      setGeneratedTasks(nextSaved.productionTasks);
+      setGenTopic("");
+      handleSelectTask(newTask);
+    } catch (err) {
+      setGenError(formatAiErrorMessage(err, user.language));
+    } finally {
+      setGeneratingTask(false);
+    }
+  };
+
+  const handleDeleteGeneratedTask = (taskId: string) => {
+    const nextSaved = updateGeneratedContent(user.id, (prev) => ({
+      ...prev,
+      productionTasks: prev.productionTasks.filter((t0) => t0.id !== taskId),
+    }));
+    setGeneratedTasks(nextSaved.productionTasks);
+    if (selectedTask.id === taskId) {
+      setSelectedTask(PRODUCTION_TASKS[0]);
+      setResponseText("");
+      setLatestEvaluation(null);
     }
   };
 
@@ -89,7 +196,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
     try {
       const res = await fetch("/api/gemini/evaluate-production", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           taskTitle: activeTask.title,
           taskType: activeTask.type,
@@ -167,6 +274,61 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
         </div>
       </div>
 
+      {!isTrialRestricted && (
+        <div className="bg-white dark:bg-slate-800 border border-orange-100 dark:border-slate-700/80 rounded-3xl p-4 shadow-soft flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {filter === "all" && (
+            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl shrink-0 self-start sm:self-auto">
+              {(["production", "mediation"] as const).map((tp) => (
+                <button
+                  key={tp}
+                  type="button"
+                  onClick={() => setGenType(tp)}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    genType === tp
+                      ? "bg-white dark:bg-slate-800 text-orange-600 dark:text-orange-400 shadow-2xs"
+                      : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  {tp === "production" ? tText(t.tabProduction, user.language) : tText(t.tabMediation, user.language)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <input
+            type="text"
+            value={genTopic}
+            onChange={(e) => setGenTopic(e.target.value)}
+            placeholder={tText(t.topicPlaceholder, user.language)}
+            className="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          />
+
+          <button
+            type="button"
+            disabled={generatingTask}
+            onClick={handleGenerateTask}
+            className="px-4 py-2.5 bg-aulaviva-gradient hover:opacity-95 disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md shadow-blue-600/20 transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {generatingTask ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4 text-orange-300" />
+            )}
+            <span>
+              {generatingTask
+                ? tText(t.generatingTask, user.language)
+                : `${tText(t.generateTaskBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {genError && (
+        <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-sm text-rose-800 dark:text-rose-200">
+          {genError}
+        </div>
+      )}
+
       {/* Level Filter */}
       <div className="flex flex-wrap items-center gap-2">
         {(
@@ -199,23 +361,58 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
       {/* Task Selector (Horizontal Scroll Strip) */}
       <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">
         {filteredTasks.map((task) => {
-          const active = task.id === activeTask.id;
+          const locked = isTaskLocked(task);
+          const active = !locked && task.id === activeTask.id;
+          const isGenerated = task.id.startsWith("prod-ai-");
           return (
-            <button
+            <div
               key={task.id}
-              type="button"
+              role="button"
+              tabIndex={0}
               onClick={() => handleSelectTask(task)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleSelectTask(task);
+                }
+              }}
               className={`min-w-[230px] max-w-[270px] p-4 rounded-2xl border text-start transition-all shrink-0 cursor-pointer ${
                 active
                   ? "bg-orange-50/90 dark:bg-orange-950/40 border-orange-500 ring-1 ring-orange-400/50 shadow-soft"
+                  : locked
+                  ? "bg-white/75 dark:bg-slate-800/65 border-slate-200/80 dark:border-slate-700/70 opacity-85 hover:border-amber-400"
                   : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-orange-400"
               }`}
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                {task.level} ·{" "}
-                {task.type === "mediation"
-                  ? tText(t.tabMediation, user.language)
-                  : tText(t.tabProduction, user.language)}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
+                  {task.level} ·{" "}
+                  {task.type === "mediation"
+                    ? tText(t.tabMediation, user.language)
+                    : tText(t.tabProduction, user.language)}
+                </span>
+                {locked ? (
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
+                    <Lock className="w-3.5 h-3.5" />
+                  </span>
+                ) : isTrialRestricted ? (
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
+                    {tText(UI_STRINGS.trial.freeTag, user.language)}
+                  </span>
+                ) : isGenerated ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteGeneratedTask(task.id);
+                    }}
+                    title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                    aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
               </div>
               <div className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">
                 {task.title}
@@ -223,10 +420,19 @@ export const ProductionView: React.FC<ProductionViewProps> = ({ user, onUpdateUs
               <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular mt-1.5">
                 {task.minWords}–{task.maxWords} {tText(t.wordsLabel, user.language)}
               </div>
-            </button>
+            </div>
           );
         })}
       </div>
+
+      {isTrialRestricted && onRequestUnlock && (
+        <TrialExclusiveBanner
+          language={user.language}
+          title={tText(UI_STRINGS.trial.bannerTitle, user.language)}
+          description={tText(UI_STRINGS.trial.bannerDesc, user.language)}
+          onRequestUnlock={onRequestUnlock}
+        />
+      )}
 
       {/* Writing & Mediation Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

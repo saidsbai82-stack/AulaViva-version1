@@ -30,9 +30,7 @@ En estos momentos trabajo en una tienda de ropa deportiva, pero en el futuro qui
 Hablo inglés y francés, tengo carné de conducir y puedo empezar a trabajar inmediatamente.
 
 Reciban un cordial saludo,
-Alfredo
-
-(¡Dale al DELE! A1 · Comprensión de lectura, Tarea 1, Estrategias)`,
+Alfredo`,
     glossary: [
       { word: "dependiente", meaning: { ar: "بائع في متجر", es: "persona que atiende y vende en una tienda", en: "shop assistant / sales clerk", fr: "vendeur / vendeuse" } },
       { word: "estudios de", meaning: { ar: "دراسة جامعية في", es: "formación académica en una materia", en: "studies / degree in", fr: "études de" } },
@@ -142,9 +140,7 @@ Los primeros días voy a estar en un hotel. Luego quiero vivir con una familia p
 Otra pregunta: ¿qué horarios tienen los cursos de alemán en alguna escuela bien comunicada y no muy cara? También quiero saber cuánto cuestan los cursos de idiomas que ofrece la Universidad, en qué lugar se hacen y en qué fecha se cierra la matrícula porque les escribo todas las semanas y algunas veces llamo por teléfono, pero nunca me responden.
 
 Muchas gracias,
-Alberto
-
-(¡Dale al DELE! A1 · Tarea 1, Ejercicio 1)`,
+Alberto`,
     glossary: [
       { word: "año próximo", meaning: { ar: "العام القادم", es: "el año que viene", en: "next year", fr: "l'année prochaine" } },
       { word: "billete de avión", meaning: { ar: "تذكرة طيران", es: "pasaje para viajar en avión", en: "plane ticket", fr: "billet d'avion" } },
@@ -248,7 +244,7 @@ Después de estar de pie durante cuatro horas, empieza la segunda parte de su jo
 
 Su esposo, su hija, su madre, dos hermanos y cuatro sobrinas viven con ella en Madrid.
 
-(Adaptado de “Eulalia trabaja en tres sitios, a diario”, El Comercio · ¡Dale al DELE! A1 · Tarea 1, Ejercicio 2)`,
+(Adaptado de “Eulalia trabaja en tres sitios, a diario”, El Comercio)`,
     glossary: [
       { word: "jornada", meaning: { ar: "فترة العمل اليومية", es: "tiempo diario dedicado al trabajo", en: "working day / shift", fr: "journée de travail" } },
       { word: "deprisa", meaning: { ar: "بسرعة / على عجل", es: "con rapidez, sin tiempo", en: "quickly / in a hurry", fr: "vite / rapidement" } },
@@ -357,9 +353,7 @@ El sábado por la mañana, podemos ir de compras. Después de comer, vamos al Te
 
 El domingo, vamos al Rastro, el mercado al aire libre. Luego vamos a la Plaza Mayor. Después, podemos ir a la Puerta del Sol, el punto de encuentro de mucha gente. Por la noche, vamos a cenar en casa para descansar un poco, porque el lunes vuestro tren sale muy temprano. Nos van a quedar muchas cosas por ver y por hacer. Cinco días es muy poco tiempo.
 
-Eduardo
-
-(¡Dale al DELE! A1 · Examen 3, Tarea 1, Ejercicio 57)`,
+Eduardo`,
     glossary: [
       { word: "programa", meaning: { ar: "برنامج الزيارات", es: "plan de actividades para los días del viaje", en: "schedule / itinerary", fr: "programme" } },
       { word: "ir de compras", meaning: { ar: "الذهاب للتسوق", es: "ir a tiendas a comprar ropa u objetos", en: "to go shopping", fr: "faire des achats / du shopping" } },
@@ -467,9 +461,7 @@ Te escribo porque esta semana termina mi curso de bailes latinos y queremos hace
 ¿Puedes darme la receta? Huevos, aceite, patatas y cebolla son los ingredientes, ¿no?, ¿tienes algún ingrediente secreto?, porque creo que la tuya es diferente, ¿lleva algo más? Te prometo que no se lo voy a decir a nadie más, pero el próximo sábado quiero sorprender a mis compañeros, y especialmente a Ignacio, que es mi pareja de baile y es un chico muy simpático.
 
 Espero tu correo. Gracias y un beso,
-Elisa
-
-(¡Dale al DELE! A1 · Examen 6, Tarea 1, Ejercicio 99)`,
+Elisa`,
     glossary: [
       { word: "exquisita", meaning: { ar: "لذيذة جداً", es: "muy rica o deliciosa", en: "delicious / exquisite", fr: "délicieuse / exquise" } },
       { word: "plato típico", meaning: { ar: "طبق تقليدي", es: "comida tradicional de un país o región", en: "traditional dish", fr: "plat typique" } },
@@ -624,9 +616,7 @@ I.
 J.
 — ¿Te gustan estos cuadros?
 — No me gustan mucho, prefiero los de Picasso.
-— Pues, en la siguiente sala, hay varios cuadros de él.
-
-(¡Dale al DELE! A1 · Comprensión de lectura, Tarea 2, Ejercicio 3)`,
+— Pues, en la siguiente sala, hay varios cuadros de él.`,
     glossary: [
       { word: "entrada", meaning: { ar: "تذكرة دخول", es: "billete para entrar a un cine, teatro o museo", en: "ticket / admission pass", fr: "billet d'entrée" } },
       { word: "aula", meaning: { ar: "قاعة دراسية", es: "sala de clase en un colegio o universidad", en: "classroom / lecture hall", fr: "salle de classe" } },
@@ -758,9 +748,7 @@ H. SILENCIO. En todo el hospital.
 
 I. Doy clases de matemáticas y física, todos los niveles. 30 €/hora.
 
-J. ENTRADA — Cine Montemar — "Lugares comunes" — 18:30 — Fila: 12, Butaca: 6.
-
-(¡Dale al DELE! A1 · Comprensión de lectura, Tarea 2, Ejercicio 4)`,
+J. ENTRADA — Cine Montemar — "Lugares comunes" — 18:30 — Fila: 12, Butaca: 6.`,
     glossary: [
       { word: "rebajas", meaning: { ar: "تخفيضات", es: "descuentos en el precio de las tiendas", en: "sales / discounts", fr: "soldes" } },
       { word: "función", meaning: { ar: "عرض مسرحي أو سينمائي", es: "representación de teatro, música o cine", en: "show / performance", fr: "représentation / séance" } },
@@ -931,9 +919,7 @@ J.
 — ¿Cómo se llama ese actor?
 — Es muy famoso, pero no lo sé.
 — Sale en muchas películas y en la tele.
-— Sí, pero no recuerdo cómo se llama.
-
-(¡Dale al DELE! A1 · Examen 1, Tarea 2, Ejercicio 30)`,
+— Sí, pero no recuerdo cómo se llama.`,
     glossary: [
       { word: "en efectivo", meaning: { ar: "نقداً", es: "pagar con billetes y monedas", en: "in cash", fr: "en espèces" } },
       { word: "cuenta", meaning: { ar: "الفاتورة / الحساب", es: "nota con lo que hay que pagar en un restaurante", en: "the bill / check", fr: "l'addition" } },
@@ -1065,9 +1051,7 @@ H. La Tarjeta Selección 321 te permite sacar dinero en más de 600 000 cajeros 
 
 I. Restaurante “Ganga”. Comida para llevar. Menú del día 10,50 €, de lunes a viernes. Abierto todos los días de 13:00 a 16:00 y de 20:00 a 24:00 h.
 
-J. Habitación para estudiantes. Muy barata. Gastos de electricidad y agua incluidos. Ambiente familiar y de estudio.
-
-(¡Dale al DELE! A1 · Examen 4, Tarea 2, Ejercicio 72)`,
+J. Habitación para estudiantes. Muy barata. Gastos de electricidad y agua incluidos. Ambiente familiar y de estudio.`,
     glossary: [
       { word: "se casa", meaning: { ar: "يتزوج", es: "contrae matrimonio", en: "gets married", fr: "se marie" } },
       { word: "frigorífico", meaning: { ar: "ثلاجة", es: "electrodoméstico para enfriar y conservar alimentos", en: "refrigerator / fridge", fr: "réfrigérateur" } },
@@ -1209,9 +1193,7 @@ I. Para niños “Los Pitufos”
 Todas las tardes puedes pasar un momento agradable con toda la familia. Salas de juegos para niños y bebidas variadas.
 
 J. Discoteca
-Un lugar de fiesta para todas las noches de la semana; la música más divertida con la que bailar hasta las tres de la mañana.
-
-(¡Dale al DELE! A1 · Comprensión de lectura, Tarea 3, Ejercicio 5)`,
+Un lugar de fiesta para todas las noches de la semana; la música más divertida con la que bailar hasta las tres de la mañana.`,
     glossary: [
       { word: "prensa", meaning: { ar: "الصحافة والصحف", es: "periódicos y revistas", en: "press / newspapers", fr: "presse / journaux" } },
       { word: "pareja", meaning: { ar: "شريك / خطيبة أو زوجة", es: "persona con la que se tiene una relación sentimental", en: "partner / couple", fr: "partenaire / couple" } },
@@ -1353,9 +1335,7 @@ I. Profesor
 Academia “El Suspense”. Buscamos profesores para todas las asignaturas de primaria y secundaria.
 
 J. Dependiente
-Necesitamos chicos/as jóvenes como dependientes en tienda de ropa juvenil. No es necesario tener experiencia.
-
-(¡Dale al DELE! A1 · Examen 1, Tarea 3, Ejercicio 31)`,
+Necesitamos chicos/as jóvenes como dependientes en tienda de ropa juvenil. No es necesario tener experiencia.`,
     glossary: [
       { word: "imprescindible", meaning: { ar: "ضروري للغاية / لا غنى عنه", es: "totalmente necesario", en: "essential / required", fr: "indispensable" } },
       { word: "asignaturas", meaning: { ar: "مواد دراسية", es: "materias que se estudian en el colegio", en: "school subjects", fr: "matières scolaires" } },
@@ -1497,9 +1477,7 @@ I. Juegos para niños
 Los pequeños se divierten en la piscina de bolas, con los dibujos y pinturas, los muñecos, y los coches.
 
 J. Fútbol
-El próximo sábado, a las 9 de la noche, los dos mejores equipos del campeonato juegan el partido más importante de la temporada.
-
-(¡Dale al DELE! A1 · Examen 4, Tarea 3, Ejercicio 73)`,
+El próximo sábado, a las 9 de la noche, los dos mejores equipos del campeonato juegan el partido más importante de la temporada.`,
     glossary: [
       { word: "gratis", meaning: { ar: "مجاناً", es: "sin tener que pagar dinero", en: "free (of charge)", fr: "gratuit" } },
       { word: "a mitad de precio", meaning: { ar: "بنصف السعر", es: "pagando el 50 % menos", en: "at half price", fr: "à moitié prix" } },
@@ -1641,9 +1619,7 @@ I. Lácteos
 Leche entera, desnatada y semidesnatada, pero también puede encontrar yogures de todos los sabores y para todas las edades.
 
 J. Horno de pan
-Pan del día, recién hecho, tartas y bollería fina.
-
-(¡Dale al DELE! A1 · Examen 6, Tarea 3, Ejercicio 101)`,
+Pan del día, recién hecho, tartas y bollería fina.`,
     glossary: [
       { word: "tostadas", meaning: { ar: "شرائح خبز محمصة", es: "rebanadas de pan tostado para el desayuno", en: "toast", fr: "tartines grillées" } },
       { word: "fregar", meaning: { ar: "مسح الأرضية أو غسلها", es: "limpiar el suelo o los platos con agua", en: "to mop / scrub", fr: "laver (le sol / la vaisselle)" } },
@@ -1781,9 +1757,7 @@ Ejemplo: Fernando hace paella el jueves.
 • VIERNES
   - Desayuno: café cortado
   - Comida: 1.º verdura · 2.º carne
-  - Cena: 1.º sándwich · Postre: helado
-
-(¡Dale al DELE! A1 · Examen 1, Tarea 4, Ejercicio 32)`,
+  - Cena: 1.º sándwich · Postre: helado`,
     glossary: [
       { word: "café cortado", meaning: { ar: "قهوة مع قليل من الحليب", es: "café con un poco de leche", en: "espresso with a dash of milk", fr: "café noisette" } },
       { word: "a mediodía", meaning: { ar: "عند الظهر (وقت الغداء)", es: "a la hora de la comida", en: "at midday / lunchtime", fr: "à midi" } },
@@ -1954,9 +1928,7 @@ Ejemplo: Los sábados no se puede viajar en el Regional.
    Días de circulación: De domingo a viernes, del 04-04 al 12-12.
    Paradas: Puertollano, Córdoba
    Precio: Turista 33,20 € · Primera 37,85 €
-   Servicios: Vídeo, Cafetería, Aire acondicionado
-
-(¡Dale al DELE! A1 · Examen 5, Tarea 4, Ejercicio 88)`,
+   Servicios: Vídeo, Cafetería, Aire acondicionado`,
     glossary: [
       { word: "salida / llegada", meaning: { ar: "المغادرة / الوصول", es: "hora a la que parte y hora a la que arriba el tren", en: "departure / arrival", fr: "départ / arrivée" } },
       { word: "paradas", meaning: { ar: "محطات التوقف", es: "estaciones intermedias donde se detiene el tren", en: "stops", fr: "arrêts" } },
@@ -3278,9 +3250,7 @@ A ella le gusta la música que me gusta a mí y estamos preparando un viaje a Lo
 Ya me ha presentado a su familia; son todos muy simpáticos y amables conmigo. Su padre es profesor en un instituto y su madre trabaja en una perfumería. Tiene dos hermanos, mayores que ella, y me han invitado a pasar el próximo fin de semana en el pueblo de sus abuelos.
 Por cierto, ¿en Londres hace buen tiempo ahora? No sé si llevar abrigo y paraguas o es suficiente viajar con jerséis y ropa de manga larga. Aquí ya ha empezado a hacer calor, aunque algunos días llueve. Espero tu respuesta y verte pronto.
 Un abrazo y hasta pronto,
-Miguel
-
-(¡Dale al DELE! A2 · Tarea 2, Ejercicio 3)`,
+Miguel`,
     glossary: [
       { word: "llevar varias semanas", meaning: { ar: "يعمل منذ عدة أسابيع", es: "hacer algo durante varias semanas", en: "to have been doing something for several weeks", fr: "faire quelque chose depuis plusieurs semaines" } },
       { word: "agradable", meaning: { ar: "لطيفة ومحبوبة", es: "simpática y amable en el trato", en: "pleasant / nice", fr: "agréable / sympathique" } },
@@ -3383,9 +3353,7 @@ TEXTO 5
 Anuncios por palabras gratuitos en RD. Rivas al Día. La extensión no puede ser superior a 30 palabras. Enviar a: rivasaldia@rivas-vaciamadrid.org. Correo postal: Rd. Rivas al día, Ayuntamiento de Rivas Vaciamadrid, Plaza de la Constitución, 1, 28522 Rivas Vaciamadrid.
 
 TEXTO 6
-Oferta de empleo. Plenarium abre las puertas de un nuevo centro. Buscamos: peluqueros-estilistas, esteticistas-masajistas, cocineros-camareros, personal de limpieza, médicos con experiencia en masajes deportivos. Enviar CV a: info@plenarium.es.
-
-(¡Dale al DELE! A2 · Examen 1, Tarea 3, Ejercicio 37)`,
+Oferta de empleo. Plenarium abre las puertas de un nuevo centro. Buscamos: peluqueros-estilistas, esteticistas-masajistas, cocineros-camareros, personal de limpieza, médicos con experiencia en masajes deportivos. Enviar CV a: info@plenarium.es.`,
     glossary: [
       { word: "gastos incluidos", meaning: { ar: "شامل الفواتير والمصاريف", es: "con agua, luz y comunidad ya dentro del precio", en: "bills / utilities included", fr: "charges comprises" } },
       { word: "prácticas", meaning: { ar: "تدريب عملي في مؤسسة", es: "periodo de formación laboral en una empresa", en: "internship / work placement", fr: "stage" } },
@@ -3523,7 +3491,7 @@ Se celebra con la salida a la calle de procesiones. En cada procesión suelen sa
 J. El Carnaval de Cádiz
 El mes de carnaval es el más esperado por los habitantes de Cádiz, que esperan todo el año para disfrazarse con trajes que preparan durante meses. Durante diez días, toda la ciudad es una fiesta, pero, sobre todo, los barrios del casco histórico.
 
-(Adaptado de “Let’s fiesta!”. Babylon Magazine. Nº 9 · DELE A2 · Examen 5, Tarea 4)`,
+(Adaptado de “Let’s fiesta!”. Babylon Magazine. Nº 9)`,
     glossary: [
       { word: "piragüismo", meaning: { ar: "رياضة التجديف بالقوارب", es: "deporte náutico en piragua o canoa", en: "canoeing / kayaking", fr: "canoë-kayak" } },
       { word: "Edad Media", meaning: { ar: "العصور الوسطى", es: "período histórico entre los siglos V y XV", en: "Middle Ages", fr: "Moyen Âge" } },
@@ -3636,7 +3604,7 @@ En mi casa había una habitación con objetos maravillosos. En el fondo, junto a
 Llegó el año 1910, un año que recuerdo porque fue cuando comencé a ir al colegio, en un edificio con grandes salas muy oscuras que estaba cerca de un río. En primavera, dejábamos de ir a clase para meter los pies en el agua fría que corría sobre las piedras blancas.
 Fui creciendo. Me empezaron a interesar los libros. Los primeros amores se desarrollaban en cartas de amor que escribía a Blanca Wilson, la hija del médico del pueblo. Uno de mis amigos estaba enamorado de ella y me pidió escribirle sus cartas de amor. Un día, me encontré con Blanca por la calle y me preguntó si yo era el autor de las cartas que mi amigo le enviaba. No pude mentirle y le respondí que sí. Entonces me regaló una naranja que no quise comer y guardé como un tesoro. A partir de ese momento, continué escribiéndole larguísimas cartas de amor y recibiendo naranjas.
 
-(Adaptado de Confieso que he vivido, Pablo Neruda · DELE A2 · Examen 4, Tarea 5, Ejercicio 90)`,
+(Adaptado de Confieso que he vivido, Pablo Neruda)`,
     glossary: [
       { word: "calcetines mojados", meaning: { ar: "جوارب مبللة", es: "prendas de los pies empapadas de agua", en: "wet socks", fr: "chaussettes mouillées" } },
       { word: "obrero", meaning: { ar: "عامل يدوي", es: "trabajador manual", en: "laborer / worker", fr: "ouvrier" } },
@@ -3748,7 +3716,7 @@ Daniel nació en una familia de artistas, con un padre pintor, José Ramón Sán
 Entre las pocas cosas que le hacían reír a Daniel estaba la televisión, algunas series de su adolescencia. Ese gusto por la televisión lo llevó a escribir en secreto un guión de la serie española Farmacia de guardia, que dio a su hermano. A Ignacio le gustó y se lo entregó al director, Antonio Mercero, que decidió contratarlo como guionista. Así ha aprendido Sánchez Arévalo su profesión. Hizo algunos cortometrajes hasta que pudo filmar su primera película, con muy poco dinero. “Estudiar Empresariales me ha enseñado que ahorrar es muy importante”.
 Para poder llegar hasta aquí ha tenido que ir aprendiendo en cada trabajo. Sus primeros cortometrajes (Gol, Carrefouring y Profilaxis), fueron hechos con mucho sentido del humor, y Express fue el corto que le gustó a Julio Medem, que le pagó su siguiente proyecto. Ahora está contando la historia de un portero y su hijo, que no quiere trabajar en la misma casa que su padre.
 
-(Adaptado de El País Semanal. Nº 1559 · DELE A2 · Examen 6, Tarea 5, Ejercicio 124)`,
+(Adaptado de El País Semanal. Nº 1559)`,
     glossary: [
       { word: "rodar una película", meaning: { ar: "يصوّر فيلماً", es: "filmar o grabar una película", en: "to shoot / film a movie", fr: "tourner un film" } },
       { word: "Empresariales", meaning: { ar: "إدارة الأعمال", es: "estudios universitarios sobre gestión de empresas", en: "business studies", fr: "études de gestion / commerce" } },
@@ -3882,7 +3850,7 @@ Un fantástico álbum para los que quieren conocer mejor la vida y el trabajo de
 J. La más bella historia de amor de Paula Cortázar. Antonio Gómez Rufo.
 Daniel, un soldado español, regresa herido de Afganistán. Una bomba le ha dejado desfigurada la cara, pero la cirugía estética lo convierte en un hombre de una belleza ideal. Con lo que él no cuenta, ni tampoco Paula, su novia, es con la cantidad de sorpresas que van a vivir.
 
-(Fuente: DELE B1 · Examen 1, Tarea 1 · Librerías L.)`,
+(Fuente: Librerías L.)`,
     glossary: [
       { word: "recopilación", meaning: { ar: "مجموعة مختارة / ديوان", es: "colección reunida de obras", en: "compilation / collection", fr: "recueil / compilation" } },
       { word: "escaparate", meaning: { ar: "واجهة عرض المتجر", es: "vitrina de una tienda", en: "shop window", fr: "vitrine" } },
@@ -4014,9 +3982,7 @@ H. Martínez Bar es una de las coctelerías con más personalidad de Madrid. Est
 
 I. Chocolatería de San Ginés es uno de los rincones míticos de Madrid, ya que su nombre y su historia han acompañado a varias generaciones. En sus dos plantas y su terracita, puedes disfrutar del más típico desayuno madrileño: churros y porras con chocolate. Abre todos los días del año hasta altas horas de la madrugada. Situada cerca de la Puerta del Sol es el lugar donde mucha gente suele desayunar después de una noche de marcha.
 
-J. La terraza del hotel Emperador ofrece 500 metros con las mejores vistas de Madrid. Este año, también se transforma en un club de playa para quienes no pueden viajar a la costa. Además de la vista, hay platos ligeros, cócteles variados y un montón de ofertas (música incluida) para disfrutar del verano urbano.
-
-(Fuente: DELE B1 · Examen 4, Tarea 1)`,
+J. La terraza del hotel Emperador ofrece 500 metros con las mejores vistas de Madrid. Este año, también se transforma en un club de playa para quienes no pueden viajar a la costa. Además de la vista, hay platos ligeros, cócteles variados y un montón de ofertas (música incluida) para disfrutar del verano urbano.`,
     glossary: [
       { word: "de marcha", meaning: { ar: "في سهرة ليلية", es: "de fiesta nocturna", en: "out partying at night", fr: "en sortie nocturne" } },
       { word: "al aire libre", meaning: { ar: "في الهواء الطلق", es: "en un espacio abierto exterior", en: "outdoors / open-air", fr: "en plein air" } },
@@ -4142,7 +4108,7 @@ Afortunadamente para las mujeres, el 14 de abril de 1931 se proclamó la Repúbl
 
 Con la década de los 50 comienza la época del desarrollo, la industrialización y el turismo. Otra gran revolución fue la aparición de las fibras sintéticas a finales de los 40. Permitían dotar de elasticidad a los tejidos y las prendas se adaptaban al cuerpo.
 
-(Adaptado de Anna Vallés. “La vida interior de las españolas”. El País, 6 de mayo de 2012. DELE B1 · Examen 2, Tarea 2)`,
+(Adaptado de Anna Vallés. “La vida interior de las españolas”. El País, 6 de mayo de 2012.)`,
     glossary: [
       { word: "reivindicaciones", meaning: { ar: "مطالبات بالحقوق", es: "demandas de derechos", en: "demands / claims", fr: "revendications" } },
       { word: "costura y bordados", meaning: { ar: "الخياطة والتطريز", es: "coser y adornar telas con hilo", en: "sewing and embroidery", fr: "couture et broderie" } },
@@ -4260,7 +4226,7 @@ Un trabajador anónimo grabó hacia 1899 las primeras imágenes en movimiento de
 
 Empezó así una época de gran actividad en el campo del cine documental. Los directores recorrían las regiones naturales del Perú (la costa que limita con el Océano Pacífico, los Andes y la región amazónica) con sus equipos para grabar paisajes, fiestas, obras públicas, trabajos diversos y, por qué no, exotismos que encantaban al público extranjero. La producción de películas con argumento, sin embargo, se hizo esperar un tiempo más: la primera película peruana de ficción fue “Negocio al agua”, una comedia en 5 partes, estrenada el 14 de abril de 1913, grabada por Jorge Goitizolo en diversos lugares del barrio limeño de Barranco, escrita por Federico Blume, un periodista crítico muy conocido en ese momento.
 
-(Ricardo Bedoya. Entre fauces y colmillos. Las películas de Francisco Lombardi. DELE B1 · Examen 5, Tarea 2)`,
+(Ricardo Bedoya. Entre fauces y colmillos. Las películas de Francisco Lombardi.)`,
     glossary: [
       { word: "función pública", meaning: { ar: "عرض جماهيري مفتوح", es: "proyección abierta al público", en: "public screening", fr: "projection publique" } },
       { word: "testigos", meaning: { ar: "شهود عيان", es: "personas que presenciaron un hecho", en: "witnesses", fr: "témoins" } },
@@ -4375,7 +4341,7 @@ La primera vez que dejé el instituto fue porque no me gustaba estudiar, simplem
 C. JUNIOR
 Tengo 18 años, estudio en el centro de adultos de Inca, porque sin título no hay trabajo. Nací en la República Dominicana, pero llegué a España a los ocho años; mi padre es carpintero, mi madre está en paro y tengo un hermano de quince años que sigue en el Instituto. Nunca he abandonado los estudios, pero de la Educación Secundaria Obligatoria he tenido que pasar a un programa de cualificación profesional que he suspendido ya dos veces, así que del instituto he pasado directamente a un curso de la escuela de adultos, donde vuelvo a empezar desde el principio y sé que ahora me quedan tres cursos hasta conseguir el título.
 
-(El País, J. A. Aunión, “La paradoja del regreso a las aulas”, 3 de febrero de 2013. DELE B1 · Examen 2, Tarea 3)`,
+(El País, J. A. Aunión, “La paradoja del regreso a las aulas”, 3 de febrero de 2013.)`,
     glossary: [
       { word: "quedarse en paro", meaning: { ar: "يصبح عاطلاً عن العمل", es: "perder el empleo", en: "to become unemployed", fr: "se retrouver au chômage" } },
       { word: "retomar los libros", meaning: { ar: "يعود إلى الدراسة", es: "volver a estudiar", en: "to go back to studying", fr: "reprendre les études" } },
@@ -4466,7 +4432,7 @@ Trabajé como director en una empresa multinacional del sector alimentario y aho
 C. MARÍA JOSÉ
 Tengo una doble licenciatura, en Farmacia y en Ingeniería Industrial, y un máster en liderazgo; aun así, cuando las circunstancias me obligaron a volver a buscar trabajo me sentí un poco extraña. El plan de búsqueda de empleo me ayudó a comprender que mi nueva situación no tenía por qué convertirse en un trauma, y me ofreció la posibilidad de analizar mis habilidades, olvidándome de los objetivos empresariales que antes dirigían mi vida, y me he centrado más en mis propios objetivos. A todo el que todavía tenga trabajo le recomiendo que tenga actualizado su currículo, porque en él va quedando reflejado nuestro estado de ánimo.
 
-(A. Bustillo. “En primera persona”. Emprendedores & Empleo. Expansión/El Mundo. DELE B1 · Examen 4, Tarea 3)`,
+(A. Bustillo. “En primera persona”. Emprendedores & Empleo. Expansión/El Mundo.)`,
     glossary: [
       { word: "ponerse al día", meaning: { ar: "يواكب المستجدات", es: "actualizarse en algo", en: "to get up to date", fr: "se mettre à jour" } },
       { word: "echar de menos", meaning: { ar: "يفتقد شيئاً أو يشعر بنقصه", es: "sentir la falta de algo", en: "to miss / feel the lack of", fr: "regretter l'absence de" } },
@@ -4562,7 +4528,7 @@ El clima de Quito, como se ha dicho, es el de la primavera perpetua. Una agradab
 
 El clima de Quito es tan excepcional que permite todos los cultivos, algo que sucede en muy pocos lugares del mundo. [6] ____________________. Igualmente, todas las flores de la Tierra pueden cultivarse en los jardines de Quito: las rosas y la magnolia que perfuma el ambiente, las orquídeas, los lirios y las violetas.
 
-(Jorge Benavides Solís. Quito. Ediciones de Cultura · DELE B1 · Examen 1, Tarea 4)`,
+(Jorge Benavides Solís. Quito. Ediciones de Cultura)`,
     glossary: [
       { word: "localización", meaning: { ar: "موقع جغرافي", es: "ubicación geográfica", en: "location", fr: "localisation" } },
       { word: "amenazando tempestad", meaning: { ar: "ينذر بعاصفة", es: "a punto de estallar una tormenta", en: "threatening a storm", fr: "menaçant d'orage" } },
@@ -4686,7 +4652,7 @@ Se comprobó así que uno de cada cuatro confunde los dos conceptos. Por un lado
 
 Otro de los objetivos de la encuesta era conocer el comportamiento de los responsables de la gestión de los alimentos en el hogar respecto a estas dos fechas que miden la vida del producto. Tan solo el 15% de ellos tiran todos los alimentos caducados. [6] ____________________. En cuanto al comportamiento de los entrevistados cuando ha pasado la fecha de consumo preferente, el 44% afirma que tiran solo algunos alimentos y casi la mitad declara que siempre los aprovechan. En ambos casos, utilizan el olor o el gusto para comprobar si el producto está en buen estado.
 
-(“¿Cuánta comida tiramos?”. Eroski Consumer. Nº 171 · DELE B1 · Examen 5, Tarea 4)`,
+(“¿Cuánta comida tiramos?”. Eroski Consumer. Nº 171)`,
     glossary: [
       { word: "fecha de caducidad", meaning: { ar: "تاريخ انتهاء الصلاحية الصحية", es: "límite de seguridad para comer un alimento", en: "use-by date", fr: "date limite de consommation" } },
       { word: "consumo preferente", meaning: { ar: "يفضّل استهلاكه قبل (لجودة الطعم)", es: "fecha hasta la que conserva sus cualidades óptimas", en: "best-before date", fr: "date de durabilité minimale" } },
@@ -4804,7 +4770,7 @@ Otro de los objetivos de la encuesta era conocer el comportamiento de los respon
 
 Entonces me doy cuenta. Es exactamente una cara que aparece en varios cuadros de Manet: mira siempre [5] ________ el otro lado del cuadro como debió de mirar al pintor cuando la [6] ________. Una doble o una descendiente suya viajaba hoy en el metro y su mirada se ha encontrado con la mía.
 
-(Antonio Muñoz Molina. Escrito en un instante · DELE B1 · Examen 1, Tarea 5)`,
+(Antonio Muñoz Molina. Escrito en un instante)`,
     glossary: [
       { word: "horas de consulta", meaning: { ar: "ساعات الاستشارة واللقاء مع الطلبة", es: "horario de atención a estudiantes", en: "office hours", fr: "heures de permanence" } },
       { word: "andén", meaning: { ar: "رصيف القطار أو المترو", es: "plataforma junto a las vías", en: "subway platform", fr: "quai de métro" } },
@@ -4892,7 +4858,7 @@ Si yo tengo que aconsejar a un amigo sobre su primera comida en San Sebastián, 
 
 La mejor entrada para una buena comida o cena de pescado es un plato de verdura del tiempo, judías verdes, alcachofas, acelgas o espinacas. Los guisantes son difíciles de encontrar, pero cuando los hay [6] ________ a los platos más elaborados.
 
-(Fernando Savater. San Sebastián. Ediciones Destino · DELE B1 · Examen 4, Tarea 5)`,
+(Fernando Savater. San Sebastián. Ediciones Destino)`,
     glossary: [
       { word: "materias primas", meaning: { ar: "مواد أولية / مكونات أساسية", es: "ingredientes básicos naturales", en: "raw ingredients", fr: "matières premières" } },
       { word: "sosa", meaning: { ar: "قليلة الملح أو عديمة النكهة", es: "sin sabor o sin sal", en: "bland / tasteless", fr: "fade" } },
@@ -4996,7 +4962,7 @@ I. Bar de playa con estilo. Un lugar diferente y silencioso con estética indust
 
 J. La provincia de Alicante celebra la segunda semana gastronómica “Tapas, vinos y pescados”, en la que participarán un total de 54 restaurantes de toda la provincia. En la guía “Lo mejor de la gastronomía” puede encontrar toda la información sobre esta actividad.
 
-(Librerías L. Nº 30 · DELE B1 · Examen 2, Tarea 1)`,
+(Librerías L. Nº 30)`,
     glossary: [
       { word: "segunda mano", meaning: { ar: "سلع مستعملة", es: "artículos ya usados que se vuelven a vender", en: "secondhand", fr: "d'occasion" } },
       { word: "antigüedad", meaning: { ar: "قِدم / تحفة أثرية", es: "objeto antiguo o tiempo que tiene algo", en: "age / antique", fr: "ancienneté / antiquité" } },
@@ -5113,7 +5079,7 @@ La palabra “tango” se encuentra en las culturas africana, hispánica y colon
 Esta música nació por la misma época que el bolero, es decir, hacia 1800 o 1810 y se mezcló con la milonga. Las raíces primeras del tango fueron marginales. De origen urbano, derivado de su naturaleza popular, surgió y se desarrolló en los barrios de trabajadores que rodeaban a las ciudades rioplatenses: el puerto de Buenos Aires, una frontera dentro de la ciudad.
 El grupo social que dio origen al tango fue una mezcla de inmigrantes europeos que llegaron a las orillas del Río de la Plata y que convivieron allí con antiguos esclavos negros y con soldados y campesinos pobres llegados del campo en busca de trabajo. El tango rioplatense tuvo suerte en cafeterías pobres y de mala fama. Los primeros tangos no tenían autores, a veces eran canciones populares a las que se les añadían letras amorosas. El primer tango con autor conocido es “El entrerriano”, de Rosendo Mendizábal, estrenado en 1896. Veinte años después triunfó Carlos Gardel, el gran cantante de tangos, muchos de ellos escritos por Enrique Santos Discépolo, uno de los máximos poetas del tango, que lo definió como “un pensamiento triste que se baila”, y así ha pasado el tiempo hasta que en 2009 la UNESCO incluyó esta música popular en su lista del Patrimonio Cultural Inmaterial de la Humanidad.
 
-(Adaptado de Iris M. Zavala. Tango · DELE B1 · Examen 1, Tarea 2)`,
+(Adaptado de Iris M. Zavala. Tango)`,
     glossary: [
       { word: "bandoneón", meaning: { ar: "آلة موسيقية تشبه الأكورديون تُميّز التانغو", es: "instrumento de viento similar al acordeón típico del tango", en: "bandoneon (tango concertina)", fr: "bandonéon" } },
       { word: "virrey", meaning: { ar: "نائب الملك في المستعمرات", es: "máxima autoridad colonial representante del rey", en: "viceroy", fr: "vice-roi" } },
@@ -5228,7 +5194,7 @@ De Penélope me enamoró la forma de caminar. Siempre me ha fascinado ese plano 
 C. JAVIER
 Nerea Camacho no empezó desde cero cuando rodó Camino, tenía 11 años de experiencia. Once años de niñez. La experiencia es algo que se va perdiendo con los años y que se recupera nuevamente en la vejez, cuando el alzheimer nos arrebata todo lo innecesario y nos devuelve al momento en que fuimos expertos: la infancia. Nerea abre de forma casi imposible sus enormes ojos cuando le cuentas algo nuevo, algo que le interesa, cualquier detalle del que pueda aprender. Al desplegar esa mirada, en realidad está abriendo su alma de niña inquieta, inocente, traviesa y agradecida. El alma más bella que jamás he retratado.
 
-(El País Semanal · DELE B1 · Examen 5, Tarea 3)`,
+(El País Semanal)`,
     glossary: [
       { word: "franca", meaning: { ar: "صريحة وواضحة", es: "sincera y directa al hablar", en: "frank / candid", fr: "franche / sincère" } },
       { word: "anteponer", meaning: { ar: "يُقدّم أمراً على آخر", es: "dar preferencia o prioridad a algo", en: "to put first / prioritize", fr: "faire passer avant" } },
@@ -5318,7 +5284,7 @@ Cuando volvemos de vacaciones, una expresión muy común es: “Me ha ido fenome
 No solo tenemos interminables listados de obligaciones, sino también largas listas de actividades de diversión que, de alguna forma, sentimos como una presión. [5] ____________________. Cuando algún amigo nos recomienda una película, un libro o un nuevo parque de atracciones para llevar a los niños, en lugar de trasladarnos una ilusión, a veces lo que nos provoca es agobio porque es otra actividad más a incluir en la lista de cosas que nunca acabamos de tachar.
 [6] ____________________. ¿Cómo vamos a hacerlo si lo que queremos es terminar lo que estamos haciendo en cada momento?
 
-(Jenny Moix. “Formas peligrosas de ver la vida”. El País Semanal · DELE B1 · Examen 3, Tarea 4)`,
+(Jenny Moix. “Formas peligrosas de ver la vida”. El País Semanal)`,
     glossary: [
       { word: "distorsionar", meaning: { ar: "يشوّه أو يحرّف الصورة", es: "deformar o alterar la percepción real de algo", en: "to distort", fr: "déformer / fausser" } },
       { word: "cargar pilas", meaning: { ar: "يشحن طاقته ويستعيد نشاطه", es: "recuperar energía descansando", en: "to recharge one's batteries", fr: "recharger ses batteries" } },
@@ -5434,7 +5400,7 @@ No solo tenemos interminables listados de obligaciones, sino también largas lis
 Las llamas se iniciaron en dos lugares diferentes, al empezar la noche, cuando los medios aéreos no pueden actuar, por lo que los técnicos piensan que se trata de un incendio intencionado. Algunas personas cuentan que a la hora de iniciarse el fuego, unos hombres [3] ___ moto, circulaban por los alrededores.
 El fuego avanzó unos siete kilómetros desde Entrerríos hasta las cercanías de la urbanización Calanova, al norte de la autopista de peaje AP-7. “[4] ___ regando las plantas cuando de repente vi una columna de humo en la zona de Mijas. Al poco rato, otra por la parte de Ojén. Y yo pensaba que este año no [5] ___ incendios…”, comenta Antonia en la terraza de su casa, desde donde se puede apreciar el recorrido casi completo de las llamas. En la última década se han registrado al menos cinco incendios en la sierra de Mijas. El más violento afectó, en el año 2001, a 590 hectáreas y fue provocado [6] ___ una chispa que salió del motor de un coche.
 
-(Fernando J. Pérez. “Un incendio en Mijas devora 14 casas y 400 hectáreas de árboles”. El País · DELE B1 · Examen 5, Tarea 5)`,
+(Fernando J. Pérez. “Un incendio en Mijas devora 14 casas y 400 hectáreas de árboles”. El País)`,
     glossary: [
       { word: "hectárea", meaning: { ar: "هكتار (وحدة مساحة زراعية)", es: "medida de superficie equivalente a 10.000 metros cuadrados", en: "hectare", fr: "hectare" } },
       { word: "avivado", meaning: { ar: "مُشتعل بقوة أكبر (بفعل الرياح)", es: "intensificado o hecho más fuerte", en: "fanned / stoked", fr: "attisé" } },
@@ -5528,7 +5494,7 @@ Me quedé solo en la tienda y, de pronto, el dueño se dirigió hacia mí y me g
 Al día siguiente, muy de mañana, yo estaba delante de la librería, pero con la lección aprendida, me quedé fuera dando vueltas frente al escaparate. De vez en cuando levantaba los ojos hacia el mostrador del librero quien, al final, tras advertir mi presencia, salió y, con un ademán de la mano me invitó a entrar. En silencio, extrajo del fondo de una caja algo forrado con un papel de color amarillo y me lo colocó en la mano diciéndome su precio y luego me pidió en voz baja:
 –Caballero, ábralo en su casa.
 
-(Fuente: Gabriele Morelli. “Mi primer encuentro con Josefina Manresa”. En Canelobre · DELE B2 · Examen 1, Tarea 1)`,
+(Fuente: Gabriele Morelli. “Mi primer encuentro con Josefina Manresa”. En Canelobre)`,
     glossary: [
       { word: "detenimiento", meaning: { ar: "تمهّل وتدقيق شديد", es: "atención cuidadosa y sin prisa", en: "thoroughness / care", fr: "soin / minutie" } },
       { word: "destartalado", meaning: { ar: "متهالك ومفكك", es: "viejo, deteriorado y descompuesto", en: "rickety / dilapidated", fr: "délabré" } },
@@ -5640,7 +5606,7 @@ Todo comenzó en el lejano verano de 1904. A don Pedro Pidal y Bernaldo de Quir�
 
 Así pues, Pedro Pidal compró una buena cuerda en Londres y se fue a entrenarse a la meca del alpinismo, a Chamonix, para dirigirse luego a sus queridos Picos de Europa. Allí lo esperaba un hombre que resultaría crucial para el éxito. Gregorio Pérez, conocido como “El Cainejo”, un pastor natural de Caín, una aldea perdida en el interior de los Picos, que ya había acompañado al marqués en algunas escaladas. El amanecer del 5 de agosto de 1904 los atrapó al pie del monte, camino de su pared norte, la única que no les había parecido del todo inaccesible, gracias a una grieta que atraviesa la parte superior de la pared. Gregorio iba casi siempre a la cabeza, ascendiendo descalzo por la roca, y luego aseguraba con la cuerda a Pedro Pidal. En ocasiones tenía que ponerse encima de los hombros y la cabeza del marqués para alcanzar un punto de apoyo. Solo la enorme decisión, el coraje y la pericia de ambos, y probablemente algo de fortuna, explican que pudieran llegar a la ansiada cima del Naranjo de Bulnes.
 
-(Sebastián Álvaro. Momentos estelares de Al filo de lo imposible. RBA Libros · DELE B2 · Examen 4, Tarea 1)`,
+(Sebastián Álvaro. Momentos estelares de Al filo de lo imposible. RBA Libros)`,
     glossary: [
       { word: "peripecias", meaning: { ar: "مغامرات وتقلّبات مثيرة", es: "aventuras o lances imprevistos", en: "adventures / eventful episodes", fr: "péripéties" } },
       { word: "cortado a pico", meaning: { ar: "شديد الانحدار كالجدار العمودي", es: "vertical y muy escarpado", en: "sheer / cliff-steep", fr: "taillé à pic" } },
@@ -5758,7 +5724,7 @@ El capítulo final lo dedica a reflexionar sobre la influencia que han tenido en
 
 Day afirma en el prefacio que se trata de una obra de carácter introductorio, y a pesar de que la abrumadora información ofrecida a través de los datos y de la gran cantidad de notas pudiera hacer pensar que se trata de una obra para expertos, este carácter se ve reflejado en la claridad expositiva del texto y, además, deja plena constancia de que la precisión no impide la divulgación de los conocimientos.
 
-(Josep Jofré. Quodlibet. Nº 41. Mayo-agosto 2008 · DELE B2 · Examen 5, Tarea 1)`,
+(Josep Jofré. Quodlibet. Nº 41. Mayo-agosto 2008)`,
     glossary: [
       { word: "registrar sonoramente", meaning: { ar: "يسجّل صوتياً", es: "grabar el sonido de algo", en: "to record in sound", fr: "enregistrer le son" } },
       { word: "democratizador", meaning: { ar: "يعمّم الوصول للجميع", es: "que hace algo accesible a todo el público", en: "democratizing / broadening access", fr: "démocratisant" } },
@@ -5874,9 +5840,7 @@ C. ELSA
 De adolescente, quería ser artista y terminé siendo galerista. Mi colección siempre está en continuo préstamo para exposiciones ajenas organizadas por diferentes instituciones. Empecé a coleccionar como si fuera un proceso orgánico. Al principio compraba obras para admirarlas y se convirtió en una pasión casi obsesiva. Mi primera adquisición fue hace 30 años, una pieza del venezolano Jesús Soto. Primero coleccioné maestros latinoamericanos y luego me fui interesando por lo abstracto. Ahí sigo, pero también tengo gran curiosidad por los artistas emergentes. Mi fundación se dedica en buena medida a ella. No puedo decir que tenga una obra preferida, porque elegir entre las casi dos mil piezas es como escoger entre los hijos. Colecciono en profundidad y hay muchos artistas de los que he adquirido conjuntos, pero sobre todo se puede decir que el arte abstracto latinoamericano lo llevo muy cerca del corazón. Aparte de esta corriente, tan fuerte en fotografía y vídeo, he adquirido muchas instalaciones de gran formato. Soy muy proclive a apoyar a las mujeres y últimamente he ampliado la sección de abstractos cubanos de los 50 y de los pioneros del arte conceptual. Lo más valioso que he aprendido del arte es que el proceso es lo interesante y enriquecedor, porque las obras pertenecen al mundo. Los coleccionistas solo somos sus guardianes para el futuro.
 
 D. GUILLERMO
-Amé el arte desde niño, en la galería de mis padres en Madrid, y lo convertí en profesión en Londres. Recuerdo las exposiciones a las que iba con mis padres de pequeño. No entendía nada, pero no me aburría; la belleza y complejidad me hacían despertar un deseo atroz de pertenecer a tan apasionante mundo. El arte es necesario para entender nuestro pasado, presente y futuro. En Londres, con 20 años, parte de lo que ganaba lo destinaba a alguna obra pequeña que me gustaba. Hice algunos cambios por entonces. Una obra no se concibe con un fin especulativo, otra cosa es el deseo de posesión que produce y la intención por la que uno la compra. Pero no hay o no debería haber obras para invertir. Con 27 años, después de trabajar en diferentes empresas, tomé las riendas de la sala de mi familia, cambié su rumbo hacia el arte conceptual. Mi prioridad son los artistas que represento, intento apoyarlos y mostrarles mi confianza; las demás obras siempre irán en el contexto de las suyas. Es una prolongación de la galería. Intento mantener rigurosidad y coherencia a la hora de comprar, pero en definitiva compro lo que me gusta, lo que más cercano siento. Suelen ser encuentros casuales. El mercado es difícil pero alentador, porque son tiempos de cambio; de todos modos, ¿cuándo fue fácil? Soy miembro del comité organizador de ARCO y mi última adquisición es mi hija Manuela, que tiene un mes.
-
-(DELE B2 · Examen 3, Tarea 2)`,
+Amé el arte desde niño, en la galería de mis padres en Madrid, y lo convertí en profesión en Londres. Recuerdo las exposiciones a las que iba con mis padres de pequeño. No entendía nada, pero no me aburría; la belleza y complejidad me hacían despertar un deseo atroz de pertenecer a tan apasionante mundo. El arte es necesario para entender nuestro pasado, presente y futuro. En Londres, con 20 años, parte de lo que ganaba lo destinaba a alguna obra pequeña que me gustaba. Hice algunos cambios por entonces. Una obra no se concibe con un fin especulativo, otra cosa es el deseo de posesión que produce y la intención por la que uno la compra. Pero no hay o no debería haber obras para invertir. Con 27 años, después de trabajar en diferentes empresas, tomé las riendas de la sala de mi familia, cambié su rumbo hacia el arte conceptual. Mi prioridad son los artistas que represento, intento apoyarlos y mostrarles mi confianza; las demás obras siempre irán en el contexto de las suyas. Es una prolongación de la galería. Intento mantener rigurosidad y coherencia a la hora de comprar, pero en definitiva compro lo que me gusta, lo que más cercano siento. Suelen ser encuentros casuales. El mercado es difícil pero alentador, porque son tiempos de cambio; de todos modos, ¿cuándo fue fácil? Soy miembro del comité organizador de ARCO y mi última adquisición es mi hija Manuela, que tiene un mes.`,
     glossary: [
       { word: "de forma retribuida", meaning: { ar: "بمقابل مالي / مدفوع الأجر", es: "pagando por un servicio", en: "paid / remunerated", fr: "contre rémunération" } },
       { word: "decantarse por", meaning: { ar: "يميل إلى / يختار", es: "inclinarse o elegir una opción", en: "to opt for / choose", fr: "opter pour" } },
@@ -6014,7 +5978,7 @@ Llegué a Nueva York hace casi dos años para estudiar inglés, vivir en el extr
 D. BELÉN
 Estoy trabajando como directora de la autopista de peaje Tarrant Norte, que Ferrovial está construyendo y va a operar en la zona de Dallas. Llevo casi siete años en Estados Unidos. Me he adaptado muy bien, mis dos hijos nacieron aquí y poco a poco nos hemos acostumbrado a este tipo de vida. Vivir en Estados Unidos es muy cómodo. Los espacios son muy grandes, hay muchos parques, aparcamiento en todos los sitios y hace muy buen tiempo todo el año. A cambio, no hay la vida social española: tomarse el aperitivo, pasear, ir de tiendas… Desde un punto de vista profesional, los americanos son muy eficientes y especializados. Aquí hay mucha gente muy emprendedora. Es un país donde es fácil hablar de proyectos o ideas. Pero Estados Unidos también tiene problemas. Por ejemplo, la educación primaria, la sanidad o el poder de las corporaciones sobre el país.
 
-(Á. Corcuera y J. Ruiz Mantilla [2011]. Cómo les vemos… El País Semanal, 3 de julio de 2011 · DELE B2 · Examen 5, Tarea 2)`,
+(Á. Corcuera y J. Ruiz Mantilla [2011]. Cómo les vemos… El País Semanal, 3 de julio de 2011)`,
     glossary: [
       { word: "chapurrear", meaning: { ar: "يتحدث لغةً بصعوبة وتعثّر", es: "hablar un idioma con dificultad e imperfección", en: "to speak haltingly / brokenly", fr: "baragouiner" } },
       { word: "ambiente enrarecido", meaning: { ar: "مناخ اجتماعي متوتر أو خانق", es: "entorno tenso o poco saludable", en: "tense / stifling atmosphere", fr: "climat pesant / tendu" } },
@@ -6148,7 +6112,7 @@ Por su parte, Rafael Guevara, del Instituto de Agroquímica y Tecnología de Ali
 
 Una nueva tecnología consigue secar el embutido en minutos en lugar de tardar varias semanas. En parte hay truco, pues se trata de secar en lonchas en lugar del embutido entero, sin perder calidad. [4] ____________________. Y para la prevención de la osteoporosis, está el K2-7, que es una vitamina que ha ido desapareciendo de las dietas y que la comercializa la empresa Zeus Química, junto a un antioxidante que se disuelve en el agua. [5] ____________________. Entre tanta química y tecnología para desarrollar alimentos con colores y sabores “naturales”, destaca una empresa de Tudela (Navarra) cuyo nombre es Bistec Judía; ellos han creado las chuletas de lentejas y las hamburguesas de arroz, de alubias o de garbanzos. [6] ____________________. Se trata de productos naturales sin aditivos, con un 50% de proteínas. El producto está deshidratado, por lo que basta hervir la pasta de legumbres. Alonso se ha traído una plancha al Salón de la Tecnología de la Alimentación y va friendo sus milanesas de garbanzos y sus hamburguesas de alubias.
 
-(“Marchando un bistec de lentejas”. Javier Martín. El País, 16 de mayo de 2012 · DELE B2 · Examen 1, Tarea 3)`,
+(“Marchando un bistec de lentejas”. Javier Martín. El País, 16 de mayo de 2012)`,
     glossary: [
       { word: "embalaje", meaning: { ar: "تغليف وتعبئة", es: "envoltura o envase protector", en: "packaging", fr: "emballage" } },
       { word: "embutido", meaning: { ar: "لحوم مقدّدة / نقانق", es: "producto cárnico curado", en: "cured sausage / cold cuts", fr: "charcuterie" } },
@@ -6268,7 +6232,7 @@ Ahora bien, de forma similar a como nosotros, la sociedad, comenzamos a concebir
 
 En contra del sentido común que percibe un sol en movimiento y una tierra fija se cambió a la idea de un sol fijo y un planeta en movimiento. Como bien se sabe esto tuvo repercusiones que fueron más allá de lo que ahora consideramos el ámbito propio de la astronomía (y la navegación).
 
-(Luis Felipe Gómez Lomelí [2006]. “Relaciones ciencia y sociedad: los ecologistas y los bárbaros”. DELE B2 · Examen 2, Tarea 3)`,
+(Luis Felipe Gómez Lomelí [2006]. “Relaciones ciencia y sociedad: los ecologistas y los bárbaros”.)`,
     glossary: [
       { word: "moldear / conformar", meaning: { ar: "يشكّل ويصوغ", es: "dar forma o configurar", en: "to shape / mold", fr: "façonner / conformer" } },
       { word: "ensayos de prueba y error", meaning: { ar: "تجارب المحاولة والخطأ", es: "experimentación probando y corrigiendo fallos", en: "trial-and-error tests", fr: "essais par tâtonnements" } },
@@ -6396,9 +6360,7 @@ El punto número cuatro podría ser el más difícil de cumplir, pero sin duda f
 
 Y por último, el decálogo aconseja “pensar tranquilamente qué quiere hacer con su nueva vida, sin prisa y empezar a cambiarla poco a poco evitando cambios drásticos que puedan desestabilizar su vida y la de su entorno”.
 
-Ganar tanto dinero no es una broma. La empresa que ha desarrollado su decálogo se ha servido de “la propia experiencia de sus trabajadores”, que han tenido que prepararse para comunicar este tipo de noticias y no matar de la impresión al premiado.
-
-(DELE B2 · Examen 5, Tarea 3)`,
+Ganar tanto dinero no es una broma. La empresa que ha desarrollado su decálogo se ha servido de “la propia experiencia de sus trabajadores”, que han tenido que prepararse para comunicar este tipo de noticias y no matar de la impresión al premiado.`,
     glossary: [
       { word: "decálogo", meaning: { ar: "قائمة من عشر وصايا أو قواعد", es: "conjunto de diez normas o consejos", en: "ten-point guide / decalogue", fr: "décalogue" } },
       { word: "dar rienda suelta", meaning: { ar: "يطلق العنان لمشاعره", es: "dejar manifestar libremente las emociones", en: "to give free rein to", fr: "donner libre cours à" } },
@@ -6522,7 +6484,7 @@ Un editor es quien busca o recibe manuscritos, evalúa su potencial y, una vez c
 
 Gran parte de su trabajo consiste en coordinar esfuerzos para que la criatura acabe llegando a buen puerto en las mejores condiciones.
 
-(María Dueñas. La Vanguardia Magazine · DELE B2 · Examen 1, Tarea 4)`,
+(María Dueñas. La Vanguardia Magazine)`,
     glossary: [
       { word: "de tú a tú", meaning: { ar: "وجهاً لوجه / بأسلوب مباشر وودي", es: "directamente, de igual a igual", en: "one-on-one / face to face", fr: "en tête-à-tête" } },
       { word: "a tres bandas", meaning: { ar: "بين ثلاثة أطراف", es: "con participación de tres partes", en: "three-way", fr: "à trois" } },
@@ -6704,7 +6666,7 @@ En la carta de 1837 solicitaba al ministro un permiso para investigar en la Bibl
 
 En el expediente que se conserva en el archivo de la Biblioteca no figura el día en que Antonia entró en una biblioteca donde antes que ella [11] ________ ingresado su obra. Después de esa fecha no publicó más que artículos, [12] ________ en defensa del derecho a la educación de las mujeres. Derribó un muro. En el futuro lo [13] ________ otras, como Ángela García Rivas, quien hace un siglo se convirtió en la primera bibliotecaria de una institución que aún [14] ________ que esperar hasta 1990 para ser dirigida por una mujer.
 
-(Tereixa Constenla. “Leer era cosa de hombres”. El País, 10 de marzo de 2013 · DELE B2 · Examen 4, Tarea 4)`,
+(Tereixa Constenla. “Leer era cosa de hombres”. El País, 10 de marzo de 2013)`,
     glossary: [
       { word: "sepultar", meaning: { ar: "يدفن / يُنهي إلى الأبد", es: "poner fin definitivo a algo", en: "to bury / put an end to", fr: "enterrer / mettre fin à" } },
       { word: "ilustrado", meaning: { ar: "مثقف من عصر التنوير", es: "persona culta vinculada a la Ilustración", en: "Enlightenment scholar", fr: "homme éclairé / des Lumières" } },
@@ -6886,7 +6848,7 @@ Lo mejor de las novelas, y de las profesiones creativas, es que no hay límites,
 
 El esfuerzo y las horas ante el ordenador empezaron a dar sus frutos a partir del tercer año. Finalmente llegué a tener la sensación de control: una novela de 120.000 palabras alberga muchos detalles y es muy difícil mantenerlos todos en la cabeza a la vez, cuando uno tiene que currar para pagar la hipoteca. Pero poco a poco la cosa va cristalizando y los personajes empiezan a tener vida propia. Ese es el momento más dulce. Ese proceso interior, para mí, ha sido el más gratificante. Luego, ante mi sorpresa, conseguí que me publicaran la novela. Unos cuarenta agentes me rechazaron, pero justo la primera editorial que contacté me fichó.
 
-(Elena Moya. “La guerra civil al otro lado del Canal”. Qué leer nº 152 · DELE B2 · Examen 2, Tarea 1)`,
+(Elena Moya. “La guerra civil al otro lado del Canal”. Qué leer nº 152)`,
     glossary: [
       { word: "de pies a cabeza", meaning: { ar: "من الرأس إلى أخمص القدمين / تماماً", es: "completamente, por entero", en: "from head to toe / through and through", fr: "de la tête aux pieds" } },
       { word: "a secas", meaning: { ar: "بلا إضافة أو تبرير", es: "sin añadir explicaciones ni matices", en: "plainly / just like that", fr: "tout court / sans explication" } },
@@ -7000,7 +6962,7 @@ Una revista sobre hábitos de consumo analizó recientemente ciento tres horas d
 
 Los niños son grandes consumidores, fácilmente manipulables mediante la publicidad adecuada, y el mercado destinado a ese colectivo mueve millones de euros, especialmente en la época navideña, cuando el bombardeo es constante. Además, tanto en la población infantil como en la adulta, el ocio se ha convertido en pocos años en sinónimo de gasto. Ya no se trata, como en otros tiempos, de un tiempo libre sin costes, sino de todo lo contrario: de una actividad que implica gastar, consumir bienes y servicios costosos y desembolsar, en los pocos momentos que nos quedan entre obligación y obligación, todo el dinero disponible.
 
-(Isabel San Sebastián, Javier San Sebastián [2004]. ¿A qué juegan nuestros niños? · DELE B2 · Examen 3, Tarea 1)`,
+(Isabel San Sebastián, Javier San Sebastián [2004]. ¿A qué juegan nuestros niños?)`,
     glossary: [
       { word: "pernicioso", meaning: { ar: "ضارّ ومؤذٍ للغاية", es: "gravemente dañino o perjudicial", en: "harmful / pernicious", fr: "pernicieux / nuisible" } },
       { word: "demoledor", meaning: { ar: "قاسٍ وساحق (نقد أو استنتاج)", es: "muy duro, contundente y crítico", en: "devastating / damning", fr: "accablant / dévastateur" } },
@@ -7118,7 +7080,7 @@ Llegué a Granada una noche de diciembre de 1977, cuando el viejo coche en el qu
 D. ZARYN
 Nací en Santa Bárbara (California) y, con 13 años, pasé una temporada en España con motivo de un intercambio de estudios. Me volví a California para matricularme en la Universidad de California y en el Colegio Occidental, especializándome en relaciones internacionales y literatura española. Casi de inmediato participé en el lanzamiento de una pequeña empresa de innovación en la Red allí en Estados Unidos. Un año después, en octubre de 2006, decidí volver a España y en compañía de tres amigos, arrancamos Tuenti, el sitio web más importante en España (cerca de 11 millones de usuarios). Hoy es una pequeña gran familia que creamos de la nada. España me entusiasma por su cultura y su pluralidad, por su alegría y su enorme hospitalidad. En estos años he visto crecer y mejorar a España hasta convertirse en un país desarrollado y puntero en Europa; es el mejor lugar donde he vivido, por cuatro motivos: la gente, el clima, el idioma y el coste de la vida.
 
-(Á. Corcuera y J. Ruiz Mantilla. Cómo nos ve... El País Semanal · DELE B2 · Examen 4, Tarea 2)`,
+(Á. Corcuera y J. Ruiz Mantilla. Cómo nos ve... El País Semanal)`,
     glossary: [
       { word: "viaje relámpago", meaning: { ar: "رحلة خاطفة وسريعة جداً", es: "viaje muy breve y rápido", en: "whirlwind / lightning trip", fr: "voyage éclair" } },
       { word: "decir basta", meaning: { ar: "يتعطّل أو يتوقّف عن العمل (السيارة)", es: "averiarse o dejar de funcionar", en: "to break down / give out", fr: "lâcher / tomber en panne" } },
@@ -7254,7 +7216,7 @@ Nací en Santa Bárbara (California) y, con 13 años, pasé una temporada en Esp
 
 Los adultos mayores de 35 años –hombres y mujeres, prácticamente a partes iguales– son quienes más frecuentan este tipo de portales. [6] ____________________: hay buscadores de gangas, pero muchos otros que no lo son, pero no son idiotas y prefieren comprar a mejor precio, porque ahora todos tratamos de consumir de forma más prudente.
 
-(Virginia Collado. “A la caza del cupón”. El País Semanal · DELE B2 · Examen 4, Tarea 3)`,
+(Virginia Collado. “A la caza del cupón”. El País Semanal)`,
     glossary: [
       { word: "bandeja de entrada", meaning: { ar: "صندوق البريد الوارد", es: "carpeta donde llegan los correos electrónicos nuevos", en: "inbox", fr: "boîte de réception" } },
       { word: "prescindible", meaning: { ar: "غير ضروري / يمكن الاستغناء عنه", es: "algo de lo que se puede pasar sin problema", en: "dispensable / non-essential", fr: "superflu / non indispensable" } },
@@ -7376,7 +7338,7 @@ El balneario de Alange se encuentra en la localidad del mismo nombre, a solo 18 
 
 Los baños de San Gregorio [9] ___ junto a la localidad cacereña de Brozas, y reciben su nombre de la cercana ermita de San Gregorio. [10] ___ de que las instalaciones actuales nada tienen que ver con las primitivas, no hay razones para pensar que su origen se [11] ___ en la época romana. Desde el año 2000 el establecimiento ha sufrido una transformación total: [12] ___ de la construcción de instalaciones modernas con habitaciones, restaurante y cafetería, el balneario se ha ampliado y equipado con las más modernas técnicas, se han acondicionado terrazas dedicadas a solarium y zonas de descanso para los bañistas y se han recuperado los jardines del entorno, de modo que los visitantes [13] ___ disfrutar de un paisaje típico, con grandes extensiones de encinares habitadas [14] ___ aves de todo tipo.
 
-(Francisco Sánchez Lomba y Alicia Robado Quirós [2010]. Cultura y Turismo. Extremadura · DELE B2 · Examen 2, Tarea 4)`,
+(Francisco Sánchez Lomba y Alicia Robado Quirós [2010]. Cultura y Turismo. Extremadura)`,
     glossary: [
       { word: "balneario", meaning: { ar: "منتجع مياه معدنية وعلاجية", es: "establecimiento con aguas termales medicinales", en: "thermal spa / bathhouse", fr: "station thermale" } },
       { word: "convocatoria", meaning: { ar: "إعلان فتح باب التقديم (للمنح)", es: "llamamiento oficial para solicitar ayudas o plazas", en: "call for applications / grant cycle", fr: "appel à candidatures" } },

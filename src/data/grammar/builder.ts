@@ -1,4 +1,23 @@
 import type { CefrLevel, GrammarExercise, GrammarLesson, GrammarTable, LocalizedText } from "../../types";
+import { ENRICH_01_30 } from "./enrich01_30";
+import { ENRICH_31_60 } from "./enrich31_60";
+import { ENRICH_61_90 } from "./enrich61_90";
+import { ENRICH_91_126 } from "./enrich91_126";
+
+export interface UnitEnrichment {
+  arUsage: string;
+  esUsage: string;
+  enUsage: string;
+  frUsage: string;
+  extraExamples: [string, string, string, string, string][]; // [es, ar, esNote, en, fr]
+}
+
+const ALL_ENRICHMENTS: Record<number, UnitEnrichment> = {
+  ...ENRICH_01_30,
+  ...ENRICH_31_60,
+  ...ENRICH_61_90,
+  ...ENRICH_91_126,
+};
 
 export interface RawUnitSpec {
   unit: number;
@@ -10,6 +29,10 @@ export interface RawUnitSpec {
   esExplain: string;
   enExplain: string;
   frExplain: string;
+  arUsage?: string;
+  esUsage?: string;
+  enUsage?: string;
+  frUsage?: string;
   table?: GrammarTable;
   examples: [string, string, string, string, string][]; // [es, ar, esNote, en, fr]
   mcq: { sentence: string; options: string[]; answer: string; arWhy: string; esWhy: string };
@@ -19,6 +42,13 @@ export interface RawUnitSpec {
 
 export function buildUnitLesson(spec: RawUnitSpec): GrammarLesson {
   const id = `unidad-${String(spec.unit).padStart(3, "0")}`;
+  const enrich = ALL_ENRICHMENTS[spec.unit];
+  const arUsage = spec.arUsage || enrich?.arUsage;
+  const esUsage = spec.esUsage || enrich?.esUsage;
+  const enUsage = spec.enUsage || enrich?.enUsage;
+  const frUsage = spec.frUsage || enrich?.frUsage;
+  const mergedExamples = [...spec.examples, ...(enrich?.extraExamples ?? [])].slice(0, 4);
+
   const subtitle: LocalizedText = {
     ar: spec.topic,
     es: spec.topic,
@@ -85,6 +115,42 @@ export function buildUnitLesson(spec: RawUnitSpec): GrammarLesson {
     },
   ];
 
+  const explanation = [
+    {
+      heading: {
+        ar: `القاعدة الأساسية والتكوين · ${spec.topic}`,
+        es: `Regla esencial y formación · ${spec.topic}`,
+        en: `Core Rule & Formation · ${spec.topic}`,
+        fr: `Règle essentielle et formation · ${spec.topic}`,
+      },
+      body: {
+        ar: spec.arExplain,
+        es: spec.esExplain,
+        en: spec.enExplain,
+        fr: spec.frExplain,
+      },
+      table: spec.table,
+    },
+    ...(esUsage || arUsage
+      ? [
+          {
+            heading: {
+              ar: "تفاصيل الاستخدام والاستثناءات الشائعة",
+              es: "Usos detallados, matices y excepciones",
+              en: "Detailed Usage, Nuances & Exceptions",
+              fr: "Emplois détaillés, nuances et exceptions",
+            },
+            body: {
+              ar: arUsage || spec.arExplain,
+              es: esUsage || spec.esExplain,
+              en: enUsage || spec.enExplain,
+              fr: frUsage || spec.frExplain,
+            },
+          },
+        ]
+      : []),
+  ];
+
   return {
     id,
     unitNumber: spec.unit,
@@ -92,24 +158,8 @@ export function buildUnitLesson(spec: RawUnitSpec): GrammarLesson {
     title: spec.title,
     subtitle,
     durationMin: spec.durationMin ?? 10,
-    explanation: [
-      {
-        heading: {
-          ar: `القاعدة الأساسية · ${spec.topic}`,
-          es: `Regla esencial · ${spec.topic}`,
-          en: `Core Rule · ${spec.topic}`,
-          fr: `Règle essentielle · ${spec.topic}`,
-        },
-        body: {
-          ar: spec.arExplain,
-          es: spec.esExplain,
-          en: spec.enExplain,
-          fr: spec.frExplain,
-        },
-        table: spec.table,
-      },
-    ],
-    examples: spec.examples.map(([es, ar, esNote, en, fr]) => ({
+    explanation,
+    examples: mergedExamples.map(([es, ar, esNote, en, fr]) => ({
       spanish: es,
       translation: { ar, es: esNote, en, fr },
     })),

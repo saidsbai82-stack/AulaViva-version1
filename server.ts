@@ -1,6 +1,10 @@
 import "dotenv/config";
+import crypto from "crypto";
+import dns from "dns/promises";
 import express from "express";
 import fs from "fs";
+import net from "net";
+import nodemailer from "nodemailer";
 import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
@@ -9,6 +13,322 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "learnwithbrotes@gmail.com").trim().toLowerCase();
+
+function loadFirebaseProjectId(): string {
+  try {
+    const cfgPath = path.resolve(__dirname, "firebase-applet-config.json");
+    if (fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8")) as { projectId?: string };
+      if (typeof parsed.projectId === "string" && parsed.projectId.trim()) {
+        return parsed.projectId.trim();
+      }
+    }
+  } catch {
+    // ignore config read error
+  }
+  return process.env.FIREBASE_PROJECT_ID || "";
+}
+
+const FIREBASE_PROJECT_ID = loadFirebaseProjectId();
+const GOOGLE_CERTS_URL =
+  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+
+let cachedGoogleCerts: Record<string, string> = {};
+let cachedCertsExpiresAt = 0;
+
+async function getGooglePublicCerts(): Promise<Record<string, string>> {
+  if (Date.now() < cachedCertsExpiresAt && Object.keys(cachedGoogleCerts).length > 0) {
+    return cachedGoogleCerts;
+  }
+  const resp = await fetch(GOOGLE_CERTS_URL);
+  if (!resp.ok) {
+    throw new Error("Unable to load Google token verification certificates.");
+  }
+  const cacheControl = resp.headers.get("cache-control") || "";
+  const maxAgeMatch = cacheControl.match(/max-age=(\d+)/i);
+  const maxAgeSec = maxAgeMatch ? Math.max(60, parseInt(maxAgeMatch[1], 10)) : 3600;
+  cachedGoogleCerts = (await resp.json()) as Record<string, string>;
+  cachedCertsExpiresAt = Date.now() + maxAgeSec * 1000;
+  return cachedGoogleCerts;
+}
+
+interface VerifiedFirebaseToken {
+  uid: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+}
+
+async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedFirebaseToken> {
+  if (!FIREBASE_PROJECT_ID) {
+    throw new Error("Firebase project ID is not configured.");
+  }
+  const parts = idToken.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Malformed authentication token.");
+  }
+  const [headerB64, payloadB64, sigB64] = parts;
+  const header = JSON.parse(Buffer.from(headerB64, "base64url").toString("utf8")) as {
+    alg?: string;
+    kid?: string;
+  };
+  if (header.alg !== "RS256" || !header.kid) {
+    throw new Error("Unsupported token header.");
+  }
+
+  let certs = await getGooglePublicCerts();
+  let certPem = certs[header.kid];
+  if (!certPem) {
+    cachedCertsExpiresAt = 0;
+    certs = await getGooglePublicCerts();
+    certPem = certs[header.kid];
+  }
+  if (!certPem) {
+    throw new Error("Signing certificate not found for authentication token.");
+  }
+
+  const verifier = crypto.createVerify("RSA-SHA256");
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const signature = Buffer.from(sigB64, "base64url");
+  if (!verifier.verify(certPem, signature)) {
+    throw new Error("Invalid authentication token signature.");
+  }
+
+  const payload = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as {
+    aud?: string;
+    iss?: string;
+    sub?: string;
+    uid?: string;
+    exp?: number;
+    iat?: number;
+    email?: string;
+    email_verified?: boolean;
+    name?: string;
+  };
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expectedIssuer = `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
+  if (payload.aud !== FIREBASE_PROJECT_ID || payload.iss !== expectedIssuer) {
+    throw new Error("Authentication token audience or issuer mismatch.");
+  }
+  if (typeof payload.exp !== "number" || payload.exp <= nowSec) {
+    throw new Error("Authentication token has expired.");
+  }
+  if (typeof payload.iat !== "number" || payload.iat > nowSec + 300) {
+    throw new Error("Authentication token issued-at timestamp is invalid.");
+  }
+  const uid = (payload.sub || payload.uid || "").trim();
+  const email = (payload.email || "").trim();
+  if (!uid || !email || payload.email_verified !== true) {
+    throw new Error("Verified Google email account is required.");
+  }
+
+  return {
+    uid,
+    email,
+    name: (payload.name || email.split("@")[0] || "Estudiante").trim().slice(0, 120),
+    emailVerified: true,
+  };
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function getEmailProviderConfig(): {
+  configured: boolean;
+  mode: "resend" | "smtp" | "none";
+} {
+  if ((process.env.RESEND_API_KEY || "").trim().length > 0) {
+    return { configured: true, mode: "resend" };
+  }
+  const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "").trim();
+  const smtpUser = (process.env.SMTP_USER || ADMIN_EMAIL).trim();
+  if (smtpPass.length > 0 && smtpUser.length > 0) {
+    return { configured: true, mode: "smtp" };
+  }
+  return { configured: false, mode: "none" };
+}
+
+async function sendEmailMessage(params: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  replyTo?: string;
+}): Promise<{ sent: boolean; provider: "resend" | "smtp" | "none"; error?: string }> {
+  const provider = getEmailProviderConfig();
+  if (!provider.configured) {
+    return { sent: false, provider: "none" };
+  }
+
+  const fromAddress = (
+    process.env.EMAIL_FROM ||
+    process.env.SMTP_USER ||
+    ADMIN_EMAIL
+  ).trim();
+
+  if (provider.mode === "resend") {
+    const apiKey = (process.env.RESEND_API_KEY || "").trim();
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: fromAddress.includes("<") ? fromAddress : `AulaViva <${fromAddress}>`,
+        to: [params.to],
+        subject: params.subject,
+        text: params.text,
+        html: params.html,
+        ...(params.replyTo ? { reply_to: params.replyTo } : {}),
+      }),
+    });
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      return {
+        sent: false,
+        provider: "resend",
+        error: `Resend failed (${res.status}): ${errBody.slice(0, 200)}`,
+      };
+    }
+    return { sent: true, provider: "resend" };
+  }
+
+  const smtpHost = (process.env.SMTP_HOST || "smtp.gmail.com").trim();
+  const smtpPort = Number(process.env.SMTP_PORT || "465");
+  const smtpUser = (process.env.SMTP_USER || ADMIN_EMAIL).trim();
+  const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "").trim();
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    await transporter.sendMail({
+      from: fromAddress.includes("<") ? fromAddress : `AulaViva <${fromAddress}>`,
+      to: params.to,
+      subject: params.subject,
+      text: params.text,
+      html: params.html,
+      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+    });
+    return { sent: true, provider: "smtp" };
+  } catch (err) {
+    return {
+      sent: false,
+      provider: "smtp",
+      error: err instanceof Error ? err.message : "SMTP delivery failed.",
+    };
+  }
+}
+
+const adminAlertRateLimit = new Map<string, number>();
+
+interface AuthenticatedRequest extends express.Request {
+  firebaseUser?: VerifiedFirebaseToken;
+}
+
+function extractBearerToken(req: express.Request): string {
+  const authHeader = String(req.headers.authorization || "");
+  return authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+}
+
+async function requireFirebaseAuth(
+  req: AuthenticatedRequest,
+  res: express.Response,
+  next: express.NextFunction
+): Promise<void> {
+  const idToken = extractBearerToken(req);
+  if (!idToken) {
+    res.status(401).json({ error: "Google sign-in is required for this feature." });
+    return;
+  }
+  try {
+    req.firebaseUser = await verifyFirebaseIdToken(idToken);
+    next();
+  } catch (err) {
+    res.status(401).json({
+      error: err instanceof Error ? err.message : "Invalid authentication token.",
+    });
+  }
+}
+
+async function optionalFirebaseAuth(
+  req: AuthenticatedRequest,
+  res: express.Response,
+  next: express.NextFunction
+): Promise<void> {
+  const idToken = extractBearerToken(req);
+  if (!idToken) {
+    next();
+    return;
+  }
+  try {
+    req.firebaseUser = await verifyFirebaseIdToken(idToken);
+    next();
+  } catch (err) {
+    res.status(401).json({
+      error: err instanceof Error ? err.message : "Invalid authentication token.",
+    });
+  }
+}
+
+function createRateLimiter(opts: {
+  name: string;
+  windowMs: number;
+  maxAuthenticated: number;
+  maxAnonymous: number;
+}): express.RequestHandler {
+  const store = new Map<string, { count: number; resetAt: number }>();
+
+  return (req: AuthenticatedRequest, res, next) => {
+    const now = Date.now();
+    if (store.size > 2500) {
+      for (const [k, entry] of store.entries()) {
+        if (entry.resetAt <= now) store.delete(k);
+      }
+    }
+
+    const identity = req.firebaseUser
+      ? `${opts.name}:uid:${req.firebaseUser.uid}`
+      : `${opts.name}:ip:${req.ip || req.socket.remoteAddress || "unknown"}`;
+    const limit = req.firebaseUser ? opts.maxAuthenticated : opts.maxAnonymous;
+
+    const current = store.get(identity);
+    if (!current || current.resetAt <= now) {
+      store.set(identity, { count: 1, resetAt: now + opts.windowMs });
+      next();
+      return;
+    }
+
+    if (current.count >= limit) {
+      const retryAfterSec = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
+      res.setHeader("Retry-After", String(retryAfterSec));
+      res.status(429).json({
+        error: "Rate limit exceeded. Please wait a moment and try again.",
+      });
+      return;
+    }
+
+    current.count += 1;
+    next();
+  };
+}
 
 function getAiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -42,9 +362,13 @@ function isRetryableGeminiError(err: unknown): boolean {
   const msg = (err instanceof Error ? err.message : String(err || "")).toLowerCase();
   return (
     msg.includes("503") ||
+    msg.includes("500") ||
     msg.includes("429") ||
     msg.includes("unavailable") ||
     msg.includes("high demand") ||
+    msg.includes("demand") ||
+    msg.includes("temporar") ||
+    msg.includes("try again") ||
     msg.includes("resource_exhausted") ||
     msg.includes("overloaded") ||
     msg.includes("timeout") ||
@@ -83,20 +407,30 @@ async function generateWithRetry(
   const fallback = params.fallbackModel || "gemini-3.1-flash-lite";
   const attempts: Array<{ model: string; delayMs: number }> = [
     { model: primary, delayMs: 0 },
-    { model: fallback, delayMs: 300 },
-    { model: primary, delayMs: 800 },
+    { model: fallback, delayMs: 900 },
+    { model: primary, delayMs: 1800 },
+    { model: fallback, delayMs: 2600 },
   ];
 
   let lastError: unknown = null;
   for (const attempt of attempts) {
     if (attempt.delayMs > 0) {
-      await new Promise((r) => setTimeout(r, attempt.delayMs));
+      const jitter = Math.floor(Math.random() * 250);
+      await new Promise((r) => setTimeout(r, attempt.delayMs + jitter));
     }
+
+    // Omit thinkingConfig on gemini-3.1-flash-lite so it uses its native default cleanly
+    let attemptConfig = params.config;
+    if (attemptConfig && attempt.model === "gemini-3.1-flash-lite" && "thinkingConfig" in attemptConfig) {
+      const { thinkingConfig: _ignored, ...restConfig } = attemptConfig;
+      attemptConfig = restConfig;
+    }
+
     try {
       return await ai.models.generateContent({
         model: attempt.model,
         contents: params.contents as never,
-        config: params.config as never,
+        config: attemptConfig as never,
       });
     } catch (err) {
       lastError = err;
@@ -173,20 +507,123 @@ function formatTimestamp(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-function isBlockedPrivateHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
+function isPrivateOrReservedIpv4(ip: string): boolean {
+  const parts = ip.split(".").map((n) => Number(n));
+  if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) {
+    return true;
+  }
+  const [a, b, c] = parts;
+  if (a === 0 || a === 10 || a === 127) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 0 && c === 0) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true;
+  if (a >= 224) return true;
+  return false;
+}
+
+function isPrivateOrReservedIp(rawIp: string): boolean {
+  const clean = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, "").split("%")[0];
+  if (net.isIPv4(clean)) {
+    return isPrivateOrReservedIpv4(clean);
+  }
+  if (!net.isIPv6(clean)) {
+    return true;
+  }
+  if (clean === "::" || clean === "::1") return true;
+  if (clean.startsWith("::ffff:")) {
+    const embedded = clean.slice(7);
+    if (net.isIPv4(embedded)) return isPrivateOrReservedIpv4(embedded);
+    const hexMatch = embedded.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hexMatch) {
+      const hi = parseInt(hexMatch[1], 16);
+      const lo = parseInt(hexMatch[2], 16);
+      const ipv4 = `${(hi >> 8) & 255}.${hi & 255}.${(lo >> 8) & 255}.${lo & 255}`;
+      return isPrivateOrReservedIpv4(ipv4);
+    }
+    return true;
+  }
+  const firstSegment = clean.split(":")[0] || "";
+  const firstVal = parseInt(firstSegment || "0", 16);
+  // fc00::/7 (unique local), fe80::/10 (link-local), ff00::/8 (multicast)
+  if ((firstVal & 0xfe00) === 0xfc00) return true;
+  if ((firstVal & 0xffc0) === 0xfe80) return true;
+  if ((firstVal & 0xff00) === 0xff00) return true;
+  return false;
+}
+
+function isBlockedHostname(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");
   if (
+    !host ||
     host === "localhost" ||
-    host === "127.0.0.1" ||
-    host === "::1" ||
-    host === "0.0.0.0" ||
-    host.endsWith(".local")
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host === "metadata"
   ) {
     return true;
   }
-  if (/^(10\.|192\.168\.|169\.254\.)/.test(host)) return true;
-  if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
+  if (net.isIP(host)) {
+    return isPrivateOrReservedIp(host);
+  }
   return false;
+}
+
+async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Only HTTP and HTTPS URLs are supported.");
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error("URLs containing embedded credentials are not allowed.");
+  }
+  if (isBlockedHostname(parsed.hostname)) {
+    throw new Error("Private or local network URLs cannot be fetched by the server.");
+  }
+  const cleanHost = parsed.hostname.replace(/^\[|\]$/g, "");
+  if (!net.isIP(cleanHost)) {
+    const resolved = await dns.lookup(cleanHost, { all: true });
+    if (!resolved || resolved.length === 0) {
+      throw new Error("Unable to resolve target host.");
+    }
+    for (const entry of resolved) {
+      if (isPrivateOrReservedIp(entry.address)) {
+        throw new Error("Private or local network IP addresses cannot be fetched by the server.");
+      }
+    }
+  }
+  return parsed;
+}
+
+async function safeExternalFetch(
+  rawUrl: string,
+  init: RequestInit = {},
+  maxRedirects = 3
+): Promise<Response> {
+  let currentUrl = rawUrl;
+  for (let hop = 0; hop <= maxRedirects; hop += 1) {
+    await assertSafePublicUrl(currentUrl);
+    const response = await fetch(currentUrl, {
+      ...init,
+      redirect: "manual",
+    });
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location) {
+        return response;
+      }
+      if (hop === maxRedirects) {
+        throw new Error("Too many redirects while fetching external URL.");
+      }
+      currentUrl = new URL(location, currentUrl).toString();
+      continue;
+    }
+    return response;
+  }
+  throw new Error("Unable to fetch external URL safely.");
 }
 
 function extractVimeoId(url: string): string | null {
@@ -503,11 +940,246 @@ function uiLangLabel(lang: string): string {
 
 async function startServer() {
   const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    next();
+  });
+
   app.use(express.json({ limit: "10mb" }));
+
+  const aiRateLimit = createRateLimiter({
+    name: "gemini",
+    windowMs: 10 * 60 * 1000,
+    maxAuthenticated: 40,
+    maxAnonymous: 8,
+  });
+
+  const mediaUploadRateLimit = createRateLimiter({
+    name: "upload",
+    windowMs: 10 * 60 * 1000,
+    maxAuthenticated: 8,
+    maxAnonymous: 0,
+  });
 
   // Health check
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
+  });
+
+  // Check whether server email transport (SMTP or Resend) is configured
+  app.get("/api/access/email-status", async (req, res) => {
+    const authHeader = String(req.headers.authorization || "");
+    const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!idToken) {
+      res.status(401).json({ error: "Missing authentication token." });
+      return;
+    }
+    try {
+      await verifyFirebaseIdToken(idToken);
+      const status = getEmailProviderConfig();
+      res.json({
+        emailConfigured: status.configured,
+        provider: status.mode,
+        adminEmail: ADMIN_EMAIL,
+      });
+    } catch (err) {
+      res.status(401).json({ error: err instanceof Error ? err.message : "Unauthorized." });
+    }
+  });
+
+  // Notify admin (learnwithbrotes@gmail.com) when a Google user requests access
+  app.post("/api/access/notify-admin", async (req, res) => {
+    const authHeader = String(req.headers.authorization || "");
+    const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!idToken) {
+      res.status(401).json({ error: "Missing Google authentication token." });
+      return;
+    }
+
+    let verified: VerifiedFirebaseToken;
+    try {
+      verified = await verifyFirebaseIdToken(idToken);
+    } catch (err) {
+      res.status(401).json({ error: err instanceof Error ? err.message : "Invalid authentication token." });
+      return;
+    }
+
+    if (verified.email.toLowerCase() === ADMIN_EMAIL) {
+      res.json({ ok: true, emailSent: false, provider: "none", adminEmail: ADMIN_EMAIL, isAdmin: true });
+      return;
+    }
+
+    const now = Date.now();
+    const lastSentAt = adminAlertRateLimit.get(verified.uid) || 0;
+    if (now - lastSentAt < 60_000) {
+      res.json({
+        ok: true,
+        emailSent: false,
+        rateLimited: true,
+        adminEmail: ADMIN_EMAIL,
+      });
+      return;
+    }
+
+    const body = (req.body || {}) as { appUrl?: unknown };
+    const safeAppUrl =
+      typeof body.appUrl === "string" && /^https?:\/\//i.test(body.appUrl.trim())
+        ? body.appUrl.trim().slice(0, 300)
+        : process.env.APP_URL || "https://aulaviva";
+
+    const subject = `AulaViva · طلب دخول جديد بحساب جوجل (${verified.email})`;
+    const text = [
+      "مرحباً،",
+      "",
+      "هناك مستخدم يريد الدخول إلى منصة AulaViva باستخدام حساب جوجل:",
+      `الاسم: ${verified.name}`,
+      `البريد الإلكتروني (Google): ${verified.email}`,
+      `المعرّف (UID): ${verified.uid}`,
+      "",
+      "لإنشاء رمز دخول خاص لمرة واحدة ومرتبط بحسابه في جوجل فقط، افتح المنصة وسجّل الدخول بحساب المشرف:",
+      safeAppUrl,
+      "",
+      "---",
+      `Nuevo usuario solicitando acceso a AulaViva con Google:`,
+      `Nombre: ${verified.name}`,
+      `Email: ${verified.email}`,
+      `UID: ${verified.uid}`,
+    ].join("\n");
+
+    const html = `
+      <div dir="rtl" style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #dbeafe">
+        <h2 style="color:#1e3a8a;margin-top:0">طلب دخول جديد إلى AulaViva</h2>
+        <p style="color:#334155;font-size:15px;line-height:1.7">
+          هناك مستخدم يريد الدخول إلى المنصة باستخدام حساب جوجل ويحتاج إلى رمز دخول خاص لمرة واحدة مرتبط بحسابه:
+        </p>
+        <div style="background:#ffffff;padding:16px;border-radius:12px;border:1px solid #e2e8f0;margin:16px 0">
+          <p style="margin:6px 0"><strong>الاسم:</strong> ${escapeHtml(verified.name)}</p>
+          <p style="margin:6px 0"><strong>بريد جوجل:</strong> ${escapeHtml(verified.email)}</p>
+          <p style="margin:6px 0;font-family:monospace;font-size:12px;color:#64748b"><strong>UID:</strong> ${escapeHtml(verified.uid)}</p>
+        </div>
+        <p style="color:#334155;font-size:14px">
+          افتح لوحة طلبات الدخول داخل AulaViva بحساب المشرف (<strong>${escapeHtml(ADMIN_EMAIL)}</strong>) لتوليد رمز خاص لهذا الحساب وإرساله للمستخدم:
+        </p>
+        <p style="margin-top:16px">
+          <a href="${escapeHtml(safeAppUrl)}" style="display:inline-block;padding:10px 20px;background:#1d4ed8;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:700">فتح لوحة طلبات الدخول</a>
+        </p>
+      </div>
+    `;
+
+    const result = await sendEmailMessage({
+      to: ADMIN_EMAIL,
+      subject,
+      text,
+      html,
+      replyTo: verified.email,
+    });
+
+    if (result.sent) {
+      adminAlertRateLimit.set(verified.uid, now);
+    }
+
+    res.json({
+      ok: true,
+      emailSent: result.sent,
+      provider: result.provider,
+      adminEmail: ADMIN_EMAIL,
+      ...(result.error ? { deliveryNote: result.error } : {}),
+    });
+  });
+
+  // Admin sends the single-use Google-bound passcode directly to the requesting user
+  app.post("/api/access/send-student-code", async (req, res) => {
+    const authHeader = String(req.headers.authorization || "");
+    const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!idToken) {
+      res.status(401).json({ error: "Missing admin authentication token." });
+      return;
+    }
+
+    let verified: VerifiedFirebaseToken;
+    try {
+      verified = await verifyFirebaseIdToken(idToken);
+    } catch (err) {
+      res.status(401).json({ error: err instanceof Error ? err.message : "Invalid authentication token." });
+      return;
+    }
+
+    if (verified.email.toLowerCase() !== ADMIN_EMAIL) {
+      res.status(403).json({ error: "Only the administrator can send student access codes." });
+      return;
+    }
+
+    const { studentEmail, studentName, code } = (req.body || {}) as {
+      studentEmail?: unknown;
+      studentName?: unknown;
+      code?: unknown;
+    };
+
+    if (
+      typeof studentEmail !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(studentEmail.trim()) ||
+      typeof code !== "string" ||
+      code.trim().length < 4 ||
+      code.trim().length > 64
+    ) {
+      res.status(400).json({ error: "Valid studentEmail and code are required." });
+      return;
+    }
+
+    const safeStudentEmail = studentEmail.trim();
+    const safeStudentName =
+      typeof studentName === "string" && studentName.trim()
+        ? studentName.trim().slice(0, 120)
+        : safeStudentEmail;
+    const safeCode = code.trim().toUpperCase();
+
+    const subject = "AulaViva · رمز الدخول الخاص بحسابك في جوجل";
+    const text = [
+      `مرحباً ${safeStudentName}،`,
+      "",
+      "تمت الموافقة على طلب دخولك إلى منصة AulaViva لتعلّم الإسبانية.",
+      `الرمز الخاص بك: ${safeCode}`,
+      "",
+      `ملاحظة مهمة: هذا الرمز صالح للاستخدام مرة واحدة فقط ومرتبط حصرياً بحسابك جوجل (${safeStudentEmail}).`,
+      "",
+      `Hola ${safeStudentName}, tu código personal de un solo uso para entrar con tu cuenta de Google (${safeStudentEmail}) en AulaViva es: ${safeCode}`,
+    ].join("\n");
+
+    const html = `
+      <div dir="rtl" style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:16px;border:1px solid #dbeafe">
+        <h2 style="color:#1e3a8a;margin-top:0">رمز الدخول الخاص بك في AulaViva</h2>
+        <p style="color:#334155;font-size:15px">مرحباً <strong>${escapeHtml(safeStudentName)}</strong>،</p>
+        <p style="color:#334155;font-size:15px;line-height:1.7">
+          إليك رمز الدخول السري الخاص بك والمرتبط حصرياً بحسابك جوجل (<strong>${escapeHtml(safeStudentEmail)}</strong>):
+        </p>
+        <div style="background:#1e3a8a;color:#fbbf24;font-family:monospace;font-size:26px;font-weight:800;letter-spacing:3px;text-align:center;padding:18px;border-radius:14px;margin:18px 0">
+          ${escapeHtml(safeCode)}
+        </div>
+        <p style="color:#475569;font-size:13px">
+          هذا الرمز صالح لمرة واحدة فقط ولا يعمل مع أي حساب جوجل آخر. أدخله عند تسجيل الدخول بحساب جوجل لإتمام التفعيل.
+        </p>
+      </div>
+    `;
+
+    const result = await sendEmailMessage({
+      to: safeStudentEmail,
+      subject,
+      text,
+      html,
+      replyTo: ADMIN_EMAIL,
+    });
+
+    res.json({
+      ok: true,
+      emailSent: result.sent,
+      provider: result.provider,
+      ...(result.error ? { deliveryNote: result.error } : {}),
+    });
   });
 
   // Universal video/audio transcript & metadata inspector (YouTube, Vimeo, Dailymotion, MP4, Web)
@@ -533,18 +1205,10 @@ async function startServer() {
 
       let parsedUrl: URL;
       try {
-        parsedUrl = new URL(rawUrl);
-      } catch {
-        res.status(400).json({ error: "Please enter a valid video URL starting with https:// or http://." });
-        return;
-      }
-
-      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-        res.status(400).json({ error: "Only HTTP and HTTPS video URLs are supported." });
-        return;
-      }
-      if (isBlockedPrivateHost(parsedUrl.hostname)) {
-        res.status(400).json({ error: "Private or local network URLs cannot be fetched by the server." });
+        parsedUrl = await assertSafePublicUrl(rawUrl);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Invalid or blocked URL.";
+        res.status(400).json({ error: msg });
         return;
       }
 
@@ -624,7 +1288,7 @@ async function startServer() {
 
         if (process.env.GEMINI_API_KEY) {
           try {
-            const mediaRes = await fetch(rawUrl, {
+            const mediaRes = await safeExternalFetch(rawUrl, {
               headers: { "User-Agent": "Mozilla/5.0" },
               signal: AbortSignal.timeout(15000),
             });
@@ -672,7 +1336,7 @@ async function startServer() {
       let source: "captions" | "gemini" | "unavailable" = "unavailable";
 
       try {
-        const pageRes = await fetch(rawUrl, {
+        const pageRes = await safeExternalFetch(rawUrl, {
           headers: {
             "User-Agent":
               "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
@@ -714,7 +1378,9 @@ async function startServer() {
             if (trackSrc) {
               try {
                 const resolvedTrack = new URL(trackSrc, rawUrl).toString();
-                const trackRes = await fetch(resolvedTrack, { signal: AbortSignal.timeout(8000) });
+                const trackRes = await safeExternalFetch(resolvedTrack, {
+                  signal: AbortSignal.timeout(8000),
+                });
                 if (trackRes.ok) {
                   const rawTrack = await trackRes.text();
                   const parsed = parseVttOrSrtToTimestamped(rawTrack);
@@ -750,12 +1416,14 @@ async function startServer() {
     }
   };
 
-  app.post("/api/video/transcript", handleInspectVideoUrl);
-  app.post("/api/youtube/transcript", handleInspectVideoUrl);
+  app.post("/api/video/transcript", requireFirebaseAuth, aiRateLimit, handleInspectVideoUrl);
+  app.post("/api/youtube/transcript", requireFirebaseAuth, aiRateLimit, handleInspectVideoUrl);
 
   // Transcribe an uploaded local video or audio file (MP4, WebM, MOV, MP3, WAV, M4A, OGG) up to 50 MB
   app.post(
     "/api/video/transcribe-upload",
+    requireFirebaseAuth,
+    mediaUploadRateLimit,
     express.raw({ type: "*/*", limit: "50mb" }),
     async (req, res) => {
       try {
@@ -836,7 +1504,7 @@ async function startServer() {
   );
 
   // Analyze any video + transcription with Gemini
-  app.post("/api/gemini/analyze-video", async (req, res) => {
+  app.post("/api/gemini/analyze-video", requireFirebaseAuth, aiRateLimit, async (req, res) => {
     try {
       const { videoUrl, videoTitle, transcript, uiLanguage = "ar", userLevel = "B1" } = req.body as {
         videoUrl?: string;
@@ -1039,8 +1707,8 @@ ${cleanTranscript || "(No transcript text pasted — inspect the provided URL co
     }
   });
 
-  // Evaluate Producción escrita / Mediación lingüística
-  app.post("/api/gemini/evaluate-production", async (req, res) => {
+  // Evaluate Producción escrita / Mediación lingüística (supports both signed-in and Quick Trial users with rate limit)
+  app.post("/api/gemini/evaluate-production", optionalFirebaseAuth, aiRateLimit, async (req, res) => {
     try {
       const {
         taskTitle,
@@ -1111,7 +1779,7 @@ Provide the improved/corrected natural Spanish version in Spanish.`;
   });
 
   // Evaluate Video Prompt answer (typed Spanish text and/or handwritten image upload)
-  app.post("/api/gemini/evaluate-video-prompt", async (req, res) => {
+  app.post("/api/gemini/evaluate-video-prompt", requireFirebaseAuth, aiRateLimit, async (req, res) => {
     try {
       const {
         videoTitle,
@@ -1238,7 +1906,7 @@ Instructions:
   });
 
   // Generate fresh Reading Comprehension passage
-  app.post("/api/gemini/generate-reading", async (req, res) => {
+  app.post("/api/gemini/generate-reading", requireFirebaseAuth, aiRateLimit, async (req, res) => {
     try {
       const { userLevel = "B1", uiLanguage = "ar", topic = "" } = req.body as {
         userLevel?: string;
@@ -1248,9 +1916,10 @@ Instructions:
 
       const ai = getAiClient();
       const targetLanguageDesc = uiLangLabel(uiLanguage);
+      const cleanTopic = typeof topic === "string" ? topic.trim().slice(0, 120) : "";
 
       const response = await generateWithRetry(ai, {
-        contents: `Create an engaging Spanish reading comprehension passage calibrated strictly to CEFR level ${userLevel}${topic ? ` about: ${topic}` : ""}.
+        contents: `Create an engaging Spanish reading comprehension passage calibrated strictly to CEFR level ${userLevel}${cleanTopic ? ` about: "${cleanTopic}"` : ""}.
 Include:
 - An authentic Spanish title and short category label (e.g., Cultura, Sociedad, Correo, Artículo)
 - 2-3 rich paragraphs in Spanish
@@ -1304,32 +1973,45 @@ Include:
     }
   });
 
-  // Generate fresh Listening Comprehension script + quiz
-  app.post("/api/gemini/generate-listening", async (req, res) => {
+  // Generate extra Reading Comprehension questions for an existing passage
+  app.post("/api/gemini/generate-reading-questions", requireFirebaseAuth, aiRateLimit, async (req, res) => {
     try {
-      const { userLevel = "B1", uiLanguage = "ar" } = req.body as {
+      const {
+        title = "",
+        text = "",
+        userLevel = "B1",
+        uiLanguage = "ar",
+        existingQuestions = [],
+      } = req.body as {
+        title?: string;
+        text?: string;
         userLevel?: string;
         uiLanguage?: string;
+        existingQuestions?: string[];
       };
+
+      const cleanText = typeof text === "string" ? text.trim().slice(0, 5000) : "";
+      if (cleanText.length < 30) {
+        res.status(400).json({ error: "Reading passage text is required to generate questions." });
+        return;
+      }
 
       const ai = getAiClient();
       const targetLanguageDesc = uiLangLabel(uiLanguage);
+      const avoidList = Array.isArray(existingQuestions) ? existingQuestions.slice(0, 12).join(" | ") : "";
 
       const response = await generateWithRetry(ai, {
-        contents: `Create a natural Spanish listening comprehension exercise (spoken monologue or realistic everyday situation) calibrated strictly to CEFR level ${userLevel}.
-Include:
-- Title and short context description in ${targetLanguageDesc}
-- Natural spoken Spanish transcript (around 90-140 words)
-- 3 comprehension questions in Spanish with 4 options each, correctIndex (0-3), and explanation in ${targetLanguageDesc}.`,
+        contents: `Generate 3 brand-new Spanish reading comprehension multiple-choice questions (4 options each, correctIndex 0-3, explanation in ${targetLanguageDesc}) for CEFR level ${userLevel} based strictly on this passage.
+${avoidList ? `Do NOT repeat these existing questions: ${avoidList}\n` : ""}
+Title: ${title}
+Passage:
+${cleanText}`,
         config: {
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           responseMimeType: "application/json",
           responseSchema: {
             type: Type.OBJECT,
             properties: {
-              title: { type: Type.STRING },
-              contextUiLang: { type: Type.STRING },
-              transcript: { type: Type.STRING },
               questions: {
                 type: Type.ARRAY,
                 items: {
@@ -1344,6 +2026,70 @@ Include:
                 },
               },
             },
+            required: ["questions"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Failed to generate extra reading questions.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate fresh Listening Comprehension script + varied quiz
+  app.post("/api/gemini/generate-listening", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const { userLevel = "B1", uiLanguage = "ar", topic = "" } = req.body as {
+        userLevel?: string;
+        uiLanguage?: string;
+        topic?: string;
+      };
+
+      const ai = getAiClient();
+      const targetLanguageDesc = uiLangLabel(uiLanguage);
+      const cleanTopic = typeof topic === "string" ? topic.trim().slice(0, 120) : "";
+
+      const response = await generateWithRetry(ai, {
+        contents: `Create a natural Spanish listening comprehension exercise (spoken monologue or realistic everyday situation) calibrated strictly to CEFR level ${userLevel}${cleanTopic ? ` about: "${cleanTopic}"` : ""}.
+Include:
+- Title in Spanish and short context description in ${targetLanguageDesc}
+- Natural spoken Spanish transcript (around 90-140 words)
+- 4 varied comprehension questions in Spanish:
+  1) type "mcq" with 4 options and correctIndex (0-3)
+  2) type "true_false" with options ["Verdadero", "Falso"] and correctIndex (0 or 1)
+  3) type "mcq" with 4 options and correctIndex (0-3)
+  4) type "fill" asking for 1-3 exact words heard in the transcript, setting "answer" (1-3 words), "acceptedAnswers" (array of acceptable variants), "maxWords": 3, "options": [], "correctIndex": 0
+Include an explanation in ${targetLanguageDesc} for every question.`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              contextUiLang: { type: Type.STRING },
+              transcript: { type: Type.STRING },
+              questions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    type: { type: Type.STRING, description: "mcq | true_false | fill" },
+                    question: { type: Type.STRING },
+                    options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    correctIndex: { type: Type.INTEGER },
+                    answer: { type: Type.STRING },
+                    acceptedAnswers: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    maxWords: { type: Type.INTEGER },
+                    explanation: { type: Type.STRING },
+                  },
+                  required: ["type", "question", "options", "correctIndex", "explanation"],
+                },
+              },
+            },
             required: ["title", "contextUiLang", "transcript", "questions"],
           },
         },
@@ -1353,6 +2099,574 @@ Include:
       res.json(parsed);
     } catch (error) {
       const message = extractReadableError(error) || "Listening generation failed.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate extra Listening Comprehension questions for an existing transcript
+  app.post("/api/gemini/generate-listening-questions", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const {
+        title = "",
+        transcript = "",
+        userLevel = "B1",
+        uiLanguage = "ar",
+        existingQuestions = [],
+      } = req.body as {
+        title?: string;
+        transcript?: string;
+        userLevel?: string;
+        uiLanguage?: string;
+        existingQuestions?: string[];
+      };
+
+      const cleanTranscript = typeof transcript === "string" ? transcript.trim().slice(0, 5000) : "";
+      if (cleanTranscript.length < 30) {
+        res.status(400).json({ error: "Listening transcript is required to generate questions." });
+        return;
+      }
+
+      const ai = getAiClient();
+      const targetLanguageDesc = uiLangLabel(uiLanguage);
+      const avoidList = Array.isArray(existingQuestions) ? existingQuestions.slice(0, 12).join(" | ") : "";
+
+      const response = await generateWithRetry(ai, {
+        contents: `Generate 3 brand-new Spanish listening comprehension questions calibrated to CEFR level ${userLevel} based strictly on this transcript:
+- 1 question with type "mcq" (4 options, correctIndex 0-3)
+- 1 question with type "true_false" (options ["Verdadero", "Falso"], correctIndex 0 or 1)
+- 1 question with type "fill" (short 1-3 word answer taken from the transcript, set answer, acceptedAnswers, maxWords: 3, options: [], correctIndex: 0)
+Provide each explanation in ${targetLanguageDesc}.
+${avoidList ? `Do NOT repeat these existing questions: ${avoidList}\n` : ""}
+Title: ${title}
+Transcript:
+${cleanTranscript}`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              questions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    type: { type: Type.STRING },
+                    question: { type: Type.STRING },
+                    options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    correctIndex: { type: Type.INTEGER },
+                    answer: { type: Type.STRING },
+                    acceptedAnswers: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    maxWords: { type: Type.INTEGER },
+                    explanation: { type: Type.STRING },
+                  },
+                  required: ["type", "question", "options", "correctIndex", "explanation"],
+                },
+              },
+            },
+            required: ["questions"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Failed to generate extra listening questions.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate a complete new Grammar lesson (detailed explanation, 4 examples, interactive exercises)
+  app.post("/api/gemini/generate-grammar", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const { userLevel = "B1", topic = "", existingTitles = [] } = req.body as {
+        userLevel?: string;
+        topic?: string;
+        existingTitles?: string[];
+      };
+
+      const ai = getAiClient();
+      const cleanTopic = typeof topic === "string" ? topic.trim().slice(0, 120) : "";
+      const avoidTitles = Array.isArray(existingTitles) ? existingTitles.slice(0, 20).join(" | ") : "";
+
+      const prompt = `Create a comprehensive, textbook-quality Spanish grammar lesson strictly calibrated to CEFR level ${userLevel}${cleanTopic ? ` focused on the topic: "${cleanTopic}"` : ""}.
+${avoidTitles ? `Avoid duplicating these recent titles: ${avoidTitles}\n` : ""}
+Requirements:
+1. "title": Clear Spanish grammar title (e.g., "Contraste entre por y para").
+2. "subtitle": Concise localized lesson title in ALL 4 languages (ar, es, en, fr).
+3. "explanation": Array of 2 detailed pedagogical sections. Each section must have "heading" (ar, es, en, fr) and thorough "body" (ar, es, en, fr) explaining rules, usage nuances, exceptions, and contrast clearly. Include a compact summary "table" (with "headers" and "rows") on the first section when helpful, or leave headers/rows empty arrays if no table is needed.
+4. "examples": Array of EXACTLY 4 natural Spanish example sentences with translations in ALL 4 languages (ar, es, en, fr).
+5. "bookSections": Array of 2 interactive exercise sections matching these exact formats:
+   - Section 1 ("A"): mode "fill" with 5 items (num 1..5). Every item.prompt uses "___" for each blank (1 blank per item is cleanest). item.answer holds the exact expected word/phrase (you may separate equally valid variants with " || "). Optional "wordBank" array of the target forms.
+   - Section 2 ("B"): mode "choice" with 5 items (num 1..5). Every item.prompt embeds options in parentheses separated by "/" like "Mañana (voy/fui) al médico." and item.answer is the exact winning option (e.g., "voy"). If multiple choice groups appear in one prompt, separate answers with " | ".
+   Keep section instructions in natural Spanish.`;
+
+      const localizedSchema = {
+        type: Type.OBJECT,
+        properties: {
+          ar: { type: Type.STRING },
+          es: { type: Type.STRING },
+          en: { type: Type.STRING },
+          fr: { type: Type.STRING },
+        },
+        required: ["ar", "es", "en", "fr"],
+      };
+
+      const response = await generateWithRetry(ai, {
+        contents: prompt,
+        config: {
+          systemInstruction:
+            "You are an expert Spanish (ELE) textbook author creating detailed, clear grammar lessons with exact self-gradable exercises.",
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              subtitle: localizedSchema,
+              durationMin: { type: Type.INTEGER },
+              explanation: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    heading: localizedSchema,
+                    body: localizedSchema,
+                    table: {
+                      type: Type.OBJECT,
+                      properties: {
+                        headers: { type: Type.ARRAY, items: { type: Type.STRING } },
+                        rows: {
+                          type: Type.ARRAY,
+                          items: { type: Type.ARRAY, items: { type: Type.STRING } },
+                        },
+                      },
+                      required: ["headers", "rows"],
+                    },
+                  },
+                  required: ["heading", "body"],
+                },
+              },
+              examples: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    spanish: { type: Type.STRING },
+                    translation: localizedSchema,
+                  },
+                  required: ["spanish", "translation"],
+                },
+              },
+              bookSections: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    section: { type: Type.STRING },
+                    instruction: { type: Type.STRING },
+                    mode: { type: Type.STRING, description: "fill or choice" },
+                    wordBank: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    example: { type: Type.STRING },
+                    items: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        properties: {
+                          num: { type: Type.INTEGER },
+                          prompt: { type: Type.STRING },
+                          answer: { type: Type.STRING },
+                        },
+                        required: ["num", "prompt", "answer"],
+                      },
+                    },
+                  },
+                  required: ["section", "instruction", "mode", "items"],
+                },
+              },
+            },
+            required: ["title", "subtitle", "durationMin", "explanation", "examples", "bookSections"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Grammar lesson generation failed.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate extra practice exercise section for an existing Grammar lesson
+  app.post("/api/gemini/generate-grammar-exercises", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const {
+        lessonTitle = "",
+        userLevel = "B1",
+        nextSectionLabel = "C",
+        preferredMode = "fill",
+      } = req.body as {
+        lessonTitle?: string;
+        userLevel?: string;
+        nextSectionLabel?: string;
+        preferredMode?: "fill" | "choice" | "order";
+      };
+
+      const ai = getAiClient();
+      const modeHint =
+        preferredMode === "choice"
+          ? `mode "choice": each item.prompt contains inline options in parentheses separated by "/", e.g. "Ayer (estuve/estaba) en casa.", and item.answer is the exact winning word ("estuve").`
+          : preferredMode === "order"
+          ? `mode "order": each item.prompt contains shuffled Spanish words/chunks separated strictly by " / ", e.g. "mañana / al / iré / médico", and item.answer is the complete ordered Spanish sentence without slashes ("mañana iré al médico").`
+          : `mode "fill": each item.prompt contains exactly one "___" blank in a natural Spanish sentence, and item.answer is the exact word or short phrase that fills the blank (use " || " only for true alternative answers). Include a helpful "wordBank" array.`;
+
+      const response = await generateWithRetry(ai, {
+        contents: `Create 1 brand-new Spanish grammar practice section labeled "${nextSectionLabel}" for CEFR level ${userLevel} on the topic: "${lessonTitle || "Spanish Grammar"}".
+Use ${modeHint}
+Provide 6 fresh items numbered 1 to 6, with clear Spanish instruction and an optional brief Spanish example string.`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              section: { type: Type.STRING },
+              instruction: { type: Type.STRING },
+              mode: { type: Type.STRING },
+              wordBank: { type: Type.ARRAY, items: { type: Type.STRING } },
+              example: { type: Type.STRING },
+              items: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    num: { type: Type.INTEGER },
+                    prompt: { type: Type.STRING },
+                    answer: { type: Type.STRING },
+                  },
+                  required: ["num", "prompt", "answer"],
+                },
+              },
+            },
+            required: ["section", "instruction", "mode", "items"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Grammar exercises generation failed.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate a new thematic Vocabulary field (words + common phrases in all 4 languages)
+  app.post("/api/gemini/generate-vocabulary", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const { userLevel = "B1", topic = "", existingTitles = [] } = req.body as {
+        userLevel?: string;
+        topic?: string;
+        existingTitles?: string[];
+      };
+
+      const ai = getAiClient();
+      const cleanTopic = typeof topic === "string" ? topic.trim().slice(0, 120) : "";
+      const avoidList = Array.isArray(existingTitles) ? existingTitles.slice(0, 15).join(" | ") : "";
+
+      const localizedSchema = {
+        type: Type.OBJECT,
+        properties: {
+          ar: { type: Type.STRING },
+          es: { type: Type.STRING },
+          en: { type: Type.STRING },
+          fr: { type: Type.STRING },
+        },
+        required: ["ar", "es", "en", "fr"],
+      };
+
+      const response = await generateWithRetry(ai, {
+        contents: `Create a rich Spanish thematic vocabulary domain calibrated strictly to CEFR level ${userLevel}${cleanTopic ? ` about: "${cleanTopic}"` : ""}.
+${avoidList ? `Do NOT duplicate these existing field titles: ${avoidList}\n` : ""}
+Include:
+- "title": Thematic domain title in ALL 4 languages (ar, es, en, fr).
+- "summary": Brief 1-sentence domain summary in ALL 4 languages (ar, es, en, fr).
+- "words": 8 essential Spanish words/collocations for this domain with:
+  - "term" (Spanish word/expression)
+  - "pos" (Spanish part of speech: sustantivo, verbo, adjetivo, adverbio, expresión)
+  - "meaning" in ALL 4 languages (ar, es, en, fr)
+  - "example" (natural Spanish sentence)
+  - "exampleTranslation" in ALL 4 languages (ar, es, en, fr)
+- "phrases": 5 common Spanish everyday phrases/idioms belonging to this domain with:
+  - "spanish" (natural Spanish phrase)
+  - "register" (e.g., "Coloquial", "Formal", "Cotidiano")
+  - "meaning" in ALL 4 languages (ar, es, en, fr)
+  - "usage" (when/how to use it) in ALL 4 languages (ar, es, en, fr).`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: localizedSchema,
+              summary: localizedSchema,
+              words: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    term: { type: Type.STRING },
+                    pos: { type: Type.STRING },
+                    meaning: localizedSchema,
+                    example: { type: Type.STRING },
+                    exampleTranslation: localizedSchema,
+                  },
+                  required: ["term", "pos", "meaning", "example", "exampleTranslation"],
+                },
+              },
+              phrases: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    spanish: { type: Type.STRING },
+                    register: { type: Type.STRING },
+                    meaning: localizedSchema,
+                    usage: localizedSchema,
+                  },
+                  required: ["spanish", "register", "meaning", "usage"],
+                },
+              },
+            },
+            required: ["title", "summary", "words", "phrases"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Vocabulary domain generation failed.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate fresh contextual vocabulary & phrase exercises for an existing Vocabulary domain
+  app.post("/api/gemini/generate-vocabulary-exercises", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const {
+        domainTitle = "",
+        userLevel = "B1",
+        uiLanguage = "ar",
+        terms = [],
+        phrases = [],
+      } = req.body as {
+        domainTitle?: string;
+        userLevel?: string;
+        uiLanguage?: string;
+        terms?: string[];
+        phrases?: string[];
+      };
+
+      const ai = getAiClient();
+      const targetLanguageDesc = uiLangLabel(uiLanguage);
+      const wordList = Array.isArray(terms) ? terms.slice(0, 12).join(", ") : "";
+      const phraseList = Array.isArray(phrases) ? phrases.slice(0, 8).join(" | ") : "";
+
+      const response = await generateWithRetry(ai, {
+        contents: `Create 6 contextual Spanish vocabulary exercises for CEFR level ${userLevel} based on the thematic domain "${domainTitle}".
+Key domain words: ${wordList}
+Common domain phrases: ${phraseList}
+Each exercise is a Spanish sentence or realistic mini-dialogue with a blank "_____" or situational prompt asking which domain word or common expression fits best, 4 Spanish options (only 1 strictly correct), correctIndex (0-3), and a concise explanation in ${targetLanguageDesc}.`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              questions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    question: { type: Type.STRING },
+                    options: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    correctIndex: { type: Type.INTEGER },
+                    explanation: { type: Type.STRING },
+                  },
+                  required: ["question", "options", "correctIndex", "explanation"],
+                },
+              },
+            },
+            required: ["questions"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Vocabulary exercises generation failed.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // Generate a new Expresión escrita or Mediación lingüística task
+  app.post("/api/gemini/generate-production", requireFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const { userLevel = "B1", taskType = "production", topic = "" } = req.body as {
+        userLevel?: string;
+        taskType?: "production" | "mediation";
+        topic?: string;
+      };
+
+      const ai = getAiClient();
+      const cleanType = taskType === "mediation" ? "mediation" : "production";
+      const cleanTopic = typeof topic === "string" ? topic.trim().slice(0, 120) : "";
+
+      const localizedSchema = {
+        type: Type.OBJECT,
+        properties: {
+          ar: { type: Type.STRING },
+          es: { type: Type.STRING },
+          en: { type: Type.STRING },
+          fr: { type: Type.STRING },
+        },
+        required: ["ar", "es", "en", "fr"],
+      };
+
+      const response = await generateWithRetry(ai, {
+        contents: `Create a realistic DELE / CEFR Spanish ${cleanType === "mediation" ? "linguistic mediation (Mediación lingüística)" : "written production (Expresión escrita)"} task calibrated strictly to level ${userLevel}${cleanTopic ? ` about: "${cleanTopic}"` : ""}.
+Include:
+- "title": Authentic Spanish task title
+- "scenario": Context description in ALL 4 languages (ar, es, en, fr)
+- "instructions": Step-by-step instructions in ALL 4 languages (ar, es, en, fr)
+- "sourceText": ${cleanType === "mediation" ? "A realistic Spanish source notice, infographic summary, or message (80-130 words) that the student must mediate." : "Empty string \"\" because this is free written production."}
+- "minWords": Appropriate minimum word count for ${userLevel}
+- "maxWords": Appropriate maximum word count for ${userLevel}
+- "connectors": 5 useful Spanish discourse connectors matching level ${userLevel}
+- "rubric": 3 clear evaluation criteria, each in ALL 4 languages (ar, es, en, fr).`,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              title: { type: Type.STRING },
+              scenario: localizedSchema,
+              instructions: localizedSchema,
+              sourceText: { type: Type.STRING },
+              minWords: { type: Type.INTEGER },
+              maxWords: { type: Type.INTEGER },
+              connectors: { type: Type.ARRAY, items: { type: Type.STRING } },
+              rubric: { type: Type.ARRAY, items: localizedSchema },
+            },
+            required: [
+              "title",
+              "scenario",
+              "instructions",
+              "sourceText",
+              "minWords",
+              "maxWords",
+              "connectors",
+              "rubric",
+            ],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json({ ...parsed, type: cleanType, level: userLevel });
+    } catch (error) {
+      const message = extractReadableError(error) || "Writing task generation failed.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // 4-Language Spanish Dictionary Lookup (supports both signed-in and Quick Trial users with rate limit)
+  app.post("/api/gemini/dictionary-lookup", optionalFirebaseAuth, aiRateLimit, async (req, res) => {
+    try {
+      const { query, sourceHintLang = "all", userLevel = "B1" } = req.body as {
+        query?: string;
+        sourceHintLang?: string;
+        userLevel?: string;
+      };
+
+      const cleanQuery = typeof query === "string" ? query.trim() : "";
+      if (cleanQuery.length < 2 || cleanQuery.length > 120) {
+        res.status(400).json({ error: "Please enter a word or expression (2–120 characters)." });
+        return;
+      }
+
+      const ai = getAiClient();
+      const prompt = `You are a bilingual/quadrilingual Spanish (ELE) lexicographer.
+The learner (CEFR ${userLevel}, search language hint: ${sourceHintLang}) looked up: "${cleanQuery}".
+Identify the exact Spanish headword or idiomatic expression corresponding to this query (whether the query itself was written in Spanish, Arabic, English, or French).
+Return accurate meanings/definitions in ALL FOUR languages (Arabic, Spanish, English, French), two natural Spanish example sentences with translations in all 4 languages, up to 4 Spanish synonyms or collocations, and a concise learner usage note in all 4 languages.`;
+
+      const response = await generateWithRetry(ai, {
+        contents: prompt,
+        config: {
+          systemInstruction:
+            "You are an authoritative Spanish lexicographer producing accurate 4-language dictionary entries (Arabic, Spanish, English, French) with clear CEFR examples.",
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              spanish: { type: Type.STRING, description: "Canonical Spanish headword or expression" },
+              partOfSpeech: { type: Type.STRING, description: "e.g., sustantivo, verbo, adjetivo, expresión" },
+              level: { type: Type.STRING, description: "CEFR level: A1, A2, B1, or B2" },
+              translations: {
+                type: Type.OBJECT,
+                properties: {
+                  ar: { type: Type.STRING },
+                  es: { type: Type.STRING },
+                  en: { type: Type.STRING },
+                  fr: { type: Type.STRING },
+                },
+                required: ["ar", "es", "en", "fr"],
+              },
+              examples: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    spanish: { type: Type.STRING },
+                    ar: { type: Type.STRING },
+                    es: { type: Type.STRING },
+                    en: { type: Type.STRING },
+                    fr: { type: Type.STRING },
+                  },
+                  required: ["spanish", "ar", "es", "en", "fr"],
+                },
+              },
+              synonyms: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+              },
+              note: {
+                type: Type.OBJECT,
+                properties: {
+                  ar: { type: Type.STRING },
+                  es: { type: Type.STRING },
+                  en: { type: Type.STRING },
+                  fr: { type: Type.STRING },
+                },
+                required: ["ar", "es", "en", "fr"],
+              },
+            },
+            required: ["spanish", "partOfSpeech", "level", "translations", "examples", "synonyms", "note"],
+          },
+        },
+      });
+
+      const parsed = safeParseJsonObject(response.text || "{}");
+      res.json(parsed);
+    } catch (error) {
+      const message = extractReadableError(error) || "Dictionary lookup failed.";
       res.status(500).json({ error: message });
     }
   });

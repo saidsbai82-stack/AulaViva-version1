@@ -6,26 +6,39 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Languages,
+  Loader2,
+  Lock,
   RotateCcw,
   Search,
+  Sparkles,
+  Trash2,
   Volume2,
   XCircle,
 } from "lucide-react";
 import { GRAMMAR_LESSONS } from "../data/curriculum";
 import { UI_STRINGS, tText } from "../i18n";
+import { loadGeneratedContent, updateGeneratedContent } from "../services/generatedContent";
 import { markDailyTaskBySection, recordActivity } from "../storage";
 import type {
   BookExerciseItem,
+  BookExerciseMode,
   BookExerciseSection,
   CefrLevel,
   GrammarLesson,
   UserProfile,
 } from "../types";
+import { formatAiErrorMessage } from "../utils/aiErrors";
+import { getApiAuthHeaders } from "../utils/apiAuth";
 import { speakSpanish } from "../utils/speech";
+import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
+import { VerbConjugator } from "./VerbConjugator";
 
 interface GrammarViewProps {
   user: UserProfile;
   initialLevelFilter?: "all" | CefrLevel;
+  isTrialRestricted?: boolean;
+  onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
 }
 
@@ -91,9 +104,12 @@ function renderFormattedText(text: string): React.ReactNode {
 export const GrammarView: React.FC<GrammarViewProps> = ({
   user,
   initialLevelFilter = "all",
+  isTrialRestricted = false,
+  onRequestUnlock,
   onUpdateUser,
 }) => {
   const [levelFilter, setLevelFilter] = useState<"all" | CefrLevel>(initialLevelFilter);
+  const [activeSectionTab, setActiveSectionTab] = useState<"lessons" | "conjugator">("lessons");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLesson, setSelectedLesson] = useState<GrammarLesson | null>(null);
   const [activeTab, setActiveTab] = useState<"explain" | "practice">("explain");
@@ -106,39 +122,102 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   const [focusedBlankKey, setFocusedBlankKey] = useState<string | null>(null);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
+  const [generatedLessons, setGeneratedLessons] = useState<GrammarLesson[]>(() =>
+    loadGeneratedContent(user.id).grammarLessons
+  );
+  const [extraSectionsMap, setExtraSectionsMap] = useState<Record<string, BookExerciseSection[]>>(
+    () => loadGeneratedContent(user.id).extraGrammarSections
+  );
+  const [genTopic, setGenTopic] = useState("");
+  const [generatingLesson, setGeneratingLesson] = useState(false);
+  const [generatingExercises, setGeneratingExercises] = useState(false);
+  const [extraExerciseMode, setExtraExerciseMode] = useState<"fill" | "choice" | "order">("fill");
+  const [genError, setGenError] = useState("");
+
+  useEffect(() => {
+    const saved = loadGeneratedContent(user.id);
+    setGeneratedLessons(saved.grammarLessons);
+    setExtraSectionsMap(saved.extraGrammarSections);
+  }, [user.id]);
+
   useEffect(() => {
     setLevelFilter(initialLevelFilter);
     setSelectedLesson(null);
-  }, [initialLevelFilter]);
+    setActiveSectionTab("lessons");
+  }, [initialLevelFilter, isTrialRestricted]);
 
   const isRtl = user.language === "ar";
   const t = UI_STRINGS.grammar;
 
   const orderedLessons = useMemo(
-    () => [...GRAMMAR_LESSONS].sort((a, b) => a.unitNumber - b.unitNumber),
-    []
+    () => [...GRAMMAR_LESSONS, ...generatedLessons].sort((a, b) => a.unitNumber - b.unitNumber),
+    [generatedLessons]
   );
+
+  const freeTrialLessonIds = useMemo(() => {
+    const ids = new Set<string>();
+    (["A1", "A2", "B1", "B2"] as CefrLevel[]).forEach((lvl) => {
+      const first = orderedLessons.find((l) => l.level === lvl);
+      if (first) ids.add(first.id);
+    });
+    return ids;
+  }, [orderedLessons]);
+
+  const isLessonLocked = (lesson: GrammarLesson) =>
+    isTrialRestricted && !freeTrialLessonIds.has(lesson.id);
+
+  useEffect(() => {
+    if (isTrialRestricted && selectedLesson && !freeTrialLessonIds.has(selectedLesson.id)) {
+      setSelectedLesson(null);
+    }
+  }, [isTrialRestricted, selectedLesson, freeTrialLessonIds]);
+
+  const levelOrderedLessons = useMemo(() => {
+    return orderedLessons.filter(
+      (lesson) => levelFilter === "all" || lesson.level === levelFilter
+    );
+  }, [orderedLessons, levelFilter]);
+
+  const displayNumberById = useMemo(() => {
+    const map = new Map<string, number>();
+    levelOrderedLessons.forEach((lesson, idx) => {
+      map.set(lesson.id, idx + 1);
+    });
+    return map;
+  }, [levelOrderedLessons]);
 
   const filteredLessons = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return orderedLessons.filter((lesson) => {
-      if (levelFilter !== "all" && lesson.level !== levelFilter) return false;
+    const prefixLower = tText(t.unitPrefix, user.language).toLowerCase();
+    return levelOrderedLessons.filter((lesson) => {
       if (!q) return true;
+      const displayNum = displayNumberById.get(lesson.id) ?? lesson.unitNumber;
+      const displayStr = String(displayNum);
       const unitStr = String(lesson.unitNumber);
-      const unitLabel = `unidad ${unitStr}`;
       const subText = tText(lesson.subtitle, user.language).toLowerCase();
       return (
+        displayStr === q ||
+        displayStr.includes(q) ||
         unitStr === q ||
         unitStr.includes(q) ||
-        unitLabel.includes(q) ||
+        `${prefixLower} ${displayStr}`.includes(q) ||
+        `lección ${displayStr}`.includes(q) ||
+        `leccion ${displayStr}`.includes(q) ||
+        `lesson ${displayStr}`.includes(q) ||
+        `leçon ${displayStr}`.includes(q) ||
+        `درس ${displayStr}`.includes(q) ||
         lesson.title.toLowerCase().includes(q) ||
         lesson.subtitle.es.toLowerCase().includes(q) ||
         subText.includes(q)
       );
     });
-  }, [orderedLessons, levelFilter, searchQuery, user.language]);
+  }, [levelOrderedLessons, displayNumberById, searchQuery, user.language, t.unitPrefix]);
 
   const openLesson = (lesson: GrammarLesson, initialTab: "explain" | "practice" = "explain") => {
+    if (isTrialRestricted && !freeTrialLessonIds.has(lesson.id)) {
+      onRequestUnlock?.();
+      return;
+    }
     setSelectedLesson(lesson);
     setActiveTab(initialTab);
     setActiveSectionFilter("all");
@@ -290,9 +369,206 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
     }
   };
 
+  const activeBookSections = useMemo(() => {
+    if (!selectedLesson) return [];
+    const base = selectedLesson.bookSections || [];
+    const extra = extraSectionsMap[selectedLesson.id] || [];
+    return [...base, ...extra];
+  }, [selectedLesson, extraSectionsMap]);
+
+  const handleGenerateLesson = async () => {
+    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
+    setGeneratingLesson(true);
+    setGenError("");
+    try {
+      const res = await fetch("/api/gemini/generate-grammar", {
+        method: "POST",
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          userLevel: targetLevel,
+          topic: genTopic.trim(),
+          existingTitles: orderedLessons
+            .filter((l) => l.level === targetLevel)
+            .slice(-15)
+            .map((l) => l.title),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not generate grammar lesson.");
+
+      const nextUnitNum =
+        orderedLessons.reduce((max, l) => Math.max(max, l.unitNumber), 126) + 1;
+
+      const safeExplanation = Array.isArray(data.explanation)
+        ? data.explanation.map((sec: Record<string, unknown>) => {
+            const tbl = sec.table as { headers?: string[]; rows?: string[][] } | undefined;
+            const hasTable =
+              tbl &&
+              Array.isArray(tbl.headers) &&
+              tbl.headers.length > 0 &&
+              Array.isArray(tbl.rows) &&
+              tbl.rows.length > 0;
+            return {
+              heading: (sec.heading as GrammarLesson["subtitle"]) || {
+                ar: data.title || "شرح القاعدة",
+                es: data.title || "Explicación",
+                en: data.title || "Explanation",
+                fr: data.title || "Explication",
+              },
+              body: (sec.body as GrammarLesson["subtitle"]) || {
+                ar: "",
+                es: "",
+                en: "",
+                fr: "",
+              },
+              ...(hasTable ? { table: { headers: tbl.headers!, rows: tbl.rows! } } : {}),
+            };
+          })
+        : [];
+
+      const safeBookSections: BookExerciseSection[] = Array.isArray(data.bookSections)
+        ? data.bookSections.map((sec: Record<string, unknown>, sIdx: number) => {
+            const rawMode = String(sec.mode || "fill").toLowerCase();
+            const mode: BookExerciseMode =
+              rawMode === "choice" || rawMode === "order" ? rawMode : "fill";
+            const rawItems = Array.isArray(sec.items) ? sec.items : [];
+            return {
+              section: String(sec.section || String.fromCharCode(65 + sIdx)),
+              instruction: String(sec.instruction || "Completa los ejercicios."),
+              mode,
+              ...(Array.isArray(sec.wordBank) && sec.wordBank.length > 0
+                ? { wordBank: sec.wordBank.map(String) }
+                : {}),
+              ...(typeof sec.example === "string" && sec.example.trim()
+                ? { example: sec.example.trim() }
+                : {}),
+              items: rawItems.map((it: Record<string, unknown>, idx: number) => ({
+                num: Number(it.num) || idx + 1,
+                prompt: String(it.prompt || ""),
+                answer: String(it.answer || ""),
+              })),
+            };
+          })
+        : [];
+
+      const newLesson: GrammarLesson = {
+        id: `gram-ai-${Date.now()}`,
+        unitNumber: nextUnitNum,
+        level: targetLevel,
+        title: String(data.title || genTopic.trim() || `Lección ${nextUnitNum}`),
+        subtitle: data.subtitle || {
+          ar: String(data.title || ""),
+          es: String(data.title || ""),
+          en: String(data.title || ""),
+          fr: String(data.title || ""),
+        },
+        durationMin: Number(data.durationMin) || 12,
+        explanation: safeExplanation,
+        examples: Array.isArray(data.examples) ? data.examples : [],
+        exercises: [],
+        bookSections: safeBookSections,
+      };
+
+      const nextSaved = updateGeneratedContent(user.id, (prev) => ({
+        ...prev,
+        grammarLessons: [...prev.grammarLessons, newLesson],
+      }));
+      setGeneratedLessons(nextSaved.grammarLessons);
+      setGenTopic("");
+      openLesson(newLesson, "explain");
+    } catch (err) {
+      setGenError(formatAiErrorMessage(err, user.language));
+    } finally {
+      setGeneratingLesson(false);
+    }
+  };
+
+  const handleDeleteGeneratedLesson = (lessonId: string) => {
+    const nextSaved = updateGeneratedContent(user.id, (prev) => {
+      const nextExtra = { ...prev.extraGrammarSections };
+      delete nextExtra[lessonId];
+      return {
+        ...prev,
+        grammarLessons: prev.grammarLessons.filter((l) => l.id !== lessonId),
+        extraGrammarSections: nextExtra,
+      };
+    });
+    setGeneratedLessons(nextSaved.grammarLessons);
+    setExtraSectionsMap(nextSaved.extraGrammarSections);
+    if (selectedLesson?.id === lessonId) {
+      setSelectedLesson(null);
+    }
+  };
+
+  const handleGenerateExtraExercises = async () => {
+    if (!selectedLesson) return;
+    setGeneratingExercises(true);
+    setGenError("");
+    try {
+      const existingCount = activeBookSections.length;
+      const nextLabel = `${String.fromCharCode(65 + (existingCount % 26))}${existingCount >= 26 ? existingCount : ""}`;
+      const res = await fetch("/api/gemini/generate-grammar-exercises", {
+        method: "POST",
+        headers: await getApiAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          lessonTitle: `${selectedLesson.title} (${tText(selectedLesson.subtitle, "es")})`,
+          userLevel: selectedLesson.level,
+          nextSectionLabel: nextLabel,
+          preferredMode: extraExerciseMode,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not generate exercises.");
+
+      const rawMode = String(data.mode || extraExerciseMode).toLowerCase();
+      const mode: BookExerciseMode =
+        rawMode === "choice" || rawMode === "order" ? rawMode : "fill";
+      const rawItems = Array.isArray(data.items) ? data.items : [];
+      if (rawItems.length === 0) {
+        throw new Error("No exercise items were generated. Please try again.");
+      }
+
+      const uniqueSectionKey = activeBookSections.some((s) => s.section === String(data.section || nextLabel))
+        ? `${nextLabel}-${Date.now().toString().slice(-3)}`
+        : String(data.section || nextLabel);
+
+      const newSection: BookExerciseSection = {
+        section: uniqueSectionKey,
+        instruction: String(data.instruction || "Completa los ejercicios adicionales."),
+        mode,
+        ...(Array.isArray(data.wordBank) && data.wordBank.length > 0
+          ? { wordBank: data.wordBank.map(String) }
+          : {}),
+        ...(typeof data.example === "string" && data.example.trim()
+          ? { example: data.example.trim() }
+          : {}),
+        items: rawItems.map((it: Record<string, unknown>, idx: number) => ({
+          num: Number(it.num) || idx + 1,
+          prompt: String(it.prompt || ""),
+          answer: String(it.answer || ""),
+        })),
+      };
+
+      const nextSaved = updateGeneratedContent(user.id, (prev) => ({
+        ...prev,
+        extraGrammarSections: {
+          ...prev.extraGrammarSections,
+          [selectedLesson.id]: [...(prev.extraGrammarSections[selectedLesson.id] || []), newSection],
+        },
+      }));
+      setExtraSectionsMap(nextSaved.extraGrammarSections);
+      setActiveSectionFilter(newSection.section);
+      setActiveTab("practice");
+    } catch (err) {
+      setGenError(formatAiErrorMessage(err, user.language));
+    } finally {
+      setGeneratingExercises(false);
+    }
+  };
+
   const handleSaveLessonScore = () => {
     if (!selectedLesson) return;
-    const secs = selectedLesson.bookSections || [];
+    const secs = activeBookSections;
     const gradableItems = secs.flatMap((sec) =>
       sec.items
         .filter((it) => !it.isExample)
@@ -354,50 +630,130 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   if (!selectedLesson) {
     return (
       <div className="space-y-6 screen-enter">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-          <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-              {tText(t.title, user.language)}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
-              {tText(t.subtitle, user.language)}
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 self-start lg:self-end w-full lg:w-auto">
-            <div className="relative flex-1 sm:w-72">
-              <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={tText(t.searchPlaceholder, user.language)}
-                className="w-full ps-10 pe-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] shadow-sm"
-              />
+        <div className="flex flex-col gap-5 pb-6 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                {tText(t.title, user.language)}
+              </h1>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
+                {tText(t.subtitle, user.language)}
+              </p>
             </div>
 
-            <div className="flex items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-2xl self-start overflow-x-auto no-scrollbar max-w-full">
-              {LEVEL_FILTERS.map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setLevelFilter(lvl)}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    levelFilter === lvl
-                      ? "bg-[#2563EB] text-white shadow-sm"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  {lvl === "all" ? tText(t.allLevels, user.language) : lvl}
-                </button>
-              ))}
+            {/* Section Mode Toggle: Lessons vs Verb Conjugator */}
+            <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-2xl self-start shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveSectionTab("lessons")}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                  activeSectionTab === "lessons"
+                    ? "bg-[#2563EB] text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>{tText(t.tabLessons, user.language)}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSectionTab("conjugator")}
+                className={`px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer ${
+                  activeSectionTab === "conjugator"
+                    ? "bg-[#2563EB] text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                <Languages className="w-4 h-4 shrink-0" />
+                <span>{tText(t.tabConjugator, user.language)}</span>
+              </button>
             </div>
           </div>
+
+          {activeSectionTab === "lessons" && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative flex-1 sm:max-w-md">
+                <Search className="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2 start-3.5 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={tText(t.searchPlaceholder, user.language)}
+                  className="w-full ps-10 pe-3.5 py-2.5 text-xs sm:text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB] shadow-sm"
+                />
+              </div>
+
+              <div className="flex items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-2xl self-start overflow-x-auto no-scrollbar max-w-full">
+                {LEVEL_FILTERS.map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setLevelFilter(lvl)}
+                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                      levelFilter === lvl
+                        ? "bg-[#2563EB] text-white shadow-sm"
+                        : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {lvl === "all" ? tText(t.allLevels, user.language) : lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
+
+        {activeSectionTab === "conjugator" ? (
+          <VerbConjugator user={user} />
+        ) : (
+          <>
+            {!isTrialRestricted && (
+          <div className="bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700/80 rounded-3xl p-4 shadow-soft flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <input
+              type="text"
+              value={genTopic}
+              onChange={(e) => setGenTopic(e.target.value)}
+              placeholder={tText(t.topicPlaceholder, user.language)}
+              className="flex-1 px-4 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+            />
+            <button
+              type="button"
+              disabled={generatingLesson}
+              onClick={handleGenerateLesson}
+              className="px-4 py-2.5 bg-aulaviva-gradient hover:opacity-95 disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md shadow-blue-600/20 transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {generatingLesson ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Sparkles className="w-4 h-4 text-orange-300" />
+              )}
+              <span>
+                {generatingLesson
+                  ? tText(t.generatingLesson, user.language)
+                  : `${tText(t.generateLessonBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+              </span>
+            </button>
+          </div>
+        )}
+
+        {genError && (
+          <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-sm text-rose-800 dark:text-rose-200">
+            {genError}
+          </div>
+        )}
+
+        {isTrialRestricted && onRequestUnlock && (
+          <TrialExclusiveBanner
+            language={user.language}
+            title={tText(UI_STRINGS.trial.bannerTitle, user.language)}
+            description={tText(UI_STRINGS.trial.bannerDesc, user.language)}
+            onRequestUnlock={onRequestUnlock}
+          />
+        )}
 
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono-tabular font-semibold">
           <span>
-            {filteredLessons.length} / {orderedLessons.length} {tText(t.unitsAvailable, user.language)}
+            {filteredLessons.length} / {levelOrderedLessons.length} {tText(t.unitsAvailable, user.language)}
           </span>
         </div>
 
@@ -410,27 +766,65 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             {filteredLessons.map((lesson) => {
               const bestScore = user.stats.grammarScores[lesson.id];
               const isUserLevel = lesson.level === user.level;
+              const locked = isLessonLocked(lesson);
+              const displayNumber = displayNumberById.get(lesson.id) ?? lesson.unitNumber;
               return (
                 <div
                   key={lesson.id}
-                  className={`bg-white dark:bg-slate-800 border rounded-3xl shadow-soft p-5 text-start transition-all hover:border-[#2563EB] dark:hover:border-blue-500 flex flex-col justify-between gap-4 ${
-                    isUserLevel
-                      ? "border-[#2563EB]/60 ring-2 ring-[#2563EB]/15 dark:border-blue-500/60"
-                      : "border-slate-100 dark:border-slate-700/80"
+                  onClick={() => {
+                    if (locked) onRequestUnlock?.();
+                  }}
+                  className={`border rounded-3xl shadow-soft p-5 text-start transition-all flex flex-col justify-between gap-4 ${
+                    locked
+                      ? "bg-white/75 dark:bg-slate-800/65 border-slate-200/80 dark:border-slate-700/70 opacity-90 hover:border-amber-400 cursor-pointer"
+                      : isUserLevel
+                      ? "bg-white dark:bg-slate-800 border-[#2563EB]/60 ring-2 ring-[#2563EB]/15 dark:border-blue-500/60 hover:border-[#2563EB]"
+                      : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-[#2563EB] dark:hover:border-blue-500"
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span
-                        dir="ltr"
+                        dir={isRtl ? "rtl" : "ltr"}
                         className="inline-flex items-center font-mono-tabular font-extrabold text-xs px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300"
                       >
-                        Unidad {lesson.unitNumber} - {lesson.level}
+                        {tText(t.unitPrefix, user.language)} {displayNumber} - {lesson.level}
                       </span>
-                      {bestScore !== undefined && (
-                        <span className="text-xs font-mono-tabular font-bold text-emerald-600 dark:text-emerald-400">
-                          {bestScore}%
+                      {locked ? (
+                        <span className="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
+                          <Lock className="w-3.5 h-3.5" />
                         </span>
+                      ) : isTrialRestricted ? (
+                        <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                          {tText(UI_STRINGS.trial.freeTag, user.language)}
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {lesson.id.startsWith("gram-ai-") && (
+                            <>
+                              <span className="px-2 py-0.5 rounded-lg bg-violet-100 dark:bg-violet-950/60 text-[#7C3AED] dark:text-violet-300 text-[10px] font-bold">
+                                {tText(t.customBadge, user.language)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteGeneratedLesson(lesson.id);
+                                }}
+                                title={tText(t.deleteGenerated, user.language)}
+                                aria-label={tText(t.deleteGenerated, user.language)}
+                                className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                          {bestScore !== undefined && (
+                            <span className="text-xs font-mono-tabular font-bold text-emerald-600 dark:text-emerald-400">
+                              {bestScore}%
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
                     <h2 dir="ltr" className="font-display text-base sm:text-lg font-extrabold text-slate-900 dark:text-white text-start leading-snug">
@@ -441,17 +835,33 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-700/70 grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => openLesson(lesson, "explain")}
-                      className="px-3 py-2 rounded-xl text-xs font-bold bg-blue-50 dark:bg-blue-950/60 hover:bg-[#2563EB] text-[#2563EB] dark:text-blue-300 hover:text-white transition-colors text-center cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openLesson(lesson, "explain");
+                      }}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold transition-colors text-center inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                        locked
+                          ? "bg-slate-100 dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-800 dark:hover:text-amber-300"
+                          : "bg-blue-50 dark:bg-blue-950/60 hover:bg-[#2563EB] text-[#2563EB] dark:text-blue-300 hover:text-white"
+                      }`}
                     >
-                      {tText(t.tabExplanation, user.language)}
+                      {locked && <Lock className="w-3 h-3 shrink-0" />}
+                      <span>{tText(t.tabExplanation, user.language)}</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => openLesson(lesson, "practice")}
-                      className="px-3 py-2 rounded-xl text-xs font-bold bg-aulaviva-gradient hover:opacity-95 text-white shadow-xs transition-all text-center cursor-pointer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openLesson(lesson, "practice");
+                      }}
+                      className={`px-3 py-2 rounded-xl text-xs font-bold transition-all text-center inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                        locked
+                          ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 hover:bg-amber-100"
+                          : "bg-aulaviva-gradient hover:opacity-95 text-white shadow-xs"
+                      }`}
                     >
-                      {tText(t.tabExercises, user.language)}
+                      {locked && <Lock className="w-3 h-3 shrink-0" />}
+                      <span>{tText(t.tabExercises, user.language)}</span>
                     </button>
                   </div>
                 </div>
@@ -459,18 +869,23 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             })}
           </div>
         )}
+          </>
+        )}
       </div>
     );
   }
 
-  const currentIndex = orderedLessons.findIndex((l) => l.id === selectedLesson.id);
-  const prevLesson = currentIndex > 0 ? orderedLessons[currentIndex - 1] : null;
+  const currentIndex = levelOrderedLessons.findIndex((l) => l.id === selectedLesson.id);
+  const selectedDisplayNumber =
+    displayNumberById.get(selectedLesson.id) ?? selectedLesson.unitNumber;
+  const prevLesson =
+    currentIndex > 0 ? levelOrderedLessons[currentIndex - 1] : null;
   const nextLesson =
-    currentIndex >= 0 && currentIndex < orderedLessons.length - 1
-      ? orderedLessons[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < levelOrderedLessons.length - 1
+      ? levelOrderedLessons[currentIndex + 1]
       : null;
 
-  const bookSections = selectedLesson.bookSections || [];
+  const bookSections = activeBookSections;
   const visibleSections =
     activeSectionFilter === "all"
       ? bookSections
@@ -489,9 +904,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             {isRtl ? <ArrowRight className="w-3.5 h-3.5" /> : <ArrowLeft className="w-3.5 h-3.5" />}
             <span>{tText(t.backToLessons, user.language)}</span>
           </button>
-          <h1 dir="ltr" className="font-display text-2xl font-extrabold text-slate-900 dark:text-white text-start">
+          <h1 dir={isRtl ? "rtl" : "ltr"} className="font-display text-2xl font-extrabold text-slate-900 dark:text-white text-start">
             <span className="font-mono-tabular text-[#2563EB] dark:text-blue-400">
-              Unidad {selectedLesson.unitNumber} - {selectedLesson.level}
+              {tText(t.unitPrefix, user.language)} {selectedDisplayNumber} - {selectedLesson.level}
             </span>
           </h1>
           <p dir="ltr" className="text-base font-bold text-slate-800 dark:text-slate-100 text-start">
@@ -540,7 +955,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 <h2 className="font-display text-lg font-extrabold text-slate-900 dark:text-white">
                   {tText(sec.heading, user.language)}
                 </h2>
-                <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
                   {tText(sec.body, user.language)}
                 </p>
                 {sec.table && (
@@ -656,6 +1071,51 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
       ) : (
         /* Textbook Numbered Exercise Sections */
         <div className="max-w-4xl space-y-6">
+          {!isTrialRestricted && (
+            <div className="bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700/80 rounded-3xl p-4 shadow-soft flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl">
+                {(["fill", "choice", "order"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setExtraExerciseMode(m)}
+                    className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                      extraExerciseMode === m
+                        ? "bg-white dark:bg-slate-800 text-[#2563EB] dark:text-blue-400 shadow-2xs"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {tText(m === "choice" ? t.exerciseTypes.mcq : t.exerciseTypes[m], user.language)}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                disabled={generatingExercises}
+                onClick={handleGenerateExtraExercises}
+                className="px-4 py-2 bg-aulaviva-gradient hover:opacity-95 disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-md shadow-blue-600/20 transition-all inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              >
+                {generatingExercises ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4 text-orange-300" />
+                )}
+                <span>
+                  {generatingExercises
+                    ? tText(t.generatingExercises, user.language)
+                    : tText(t.generateExercisesBtn, user.language)}
+                </span>
+              </button>
+            </div>
+          )}
+
+          {genError && (
+            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-sm text-rose-800 dark:text-rose-200">
+              {genError}
+            </div>
+          )}
+
           {bookSections.length > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-2xl overflow-x-auto no-scrollbar max-w-full">
@@ -1188,7 +1648,13 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
         </div>
       )}
 
-      {/* Sequential Unit Navigation (Previous / Next) */}
+      {isTrialRestricted && onRequestUnlock && (
+        <TrialExclusiveBanner
+          language={user.language}
+          onRequestUnlock={onRequestUnlock}
+        />
+      )}
+
       <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
         {prevLesson ? (
           <button
@@ -1202,8 +1668,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
               <ArrowLeft className="w-4 h-4 text-[#2563EB] dark:text-blue-400 shrink-0" />
             )}
             <div className="min-w-0">
-              <div className="text-[11px] font-mono-tabular font-semibold text-slate-500 dark:text-slate-400">
-                {tText(t.prevUnit, user.language)} · {prevLesson.unitNumber}
+              <div className="text-[11px] font-mono-tabular font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+                {isLessonLocked(prevLesson) && <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />}
+                <span>{tText(t.prevUnit, user.language)} · {displayNumberById.get(prevLesson.id) ?? prevLesson.unitNumber}</span>
               </div>
               <div dir="ltr" className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                 {prevLesson.title}
@@ -1221,8 +1688,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
             className="px-4 py-3 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 hover:border-[#2563EB] dark:hover:border-blue-500 rounded-2xl shadow-soft text-end transition-all flex items-center gap-2.5 cursor-pointer max-w-[48%]"
           >
             <div className="min-w-0">
-              <div className="text-[11px] font-mono-tabular font-semibold text-slate-500 dark:text-slate-400">
-                {tText(t.nextUnit, user.language)} · {nextLesson.unitNumber}
+              <div className="text-[11px] font-mono-tabular font-semibold text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
+                {isLessonLocked(nextLesson) && <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />}
+                <span>{tText(t.nextUnit, user.language)} · {displayNumberById.get(nextLesson.id) ?? nextLesson.unitNumber}</span>
               </div>
               <div dir="ltr" className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
                 {nextLesson.title}
