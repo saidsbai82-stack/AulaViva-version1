@@ -471,7 +471,7 @@ export default function App() {
     return (
       <div
         dir={isRtl ? "rtl" : "ltr"}
-        className="min-h-screen bg-gradient-to-b from-[#EBF4FF] via-[#F5F9FF] to-[#EEF5FF] dark:from-[#0B1220] dark:via-[#0F172A] dark:to-[#0B1220] flex items-center justify-center p-6"
+        className="min-h-screen bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#FEFCE8] dark:from-[#0B1A33] dark:via-[#0F172A] dark:to-[#0B1220] flex items-center justify-center p-6"
       >
         <div className="bg-white dark:bg-slate-800 border border-blue-100 dark:border-slate-700 rounded-3xl px-8 py-7 shadow-soft flex flex-col items-center gap-3 text-center">
           <BrandCrest className="w-12 h-12" />
@@ -516,7 +516,7 @@ export default function App() {
   return (
     <div
       dir={isRtl ? "rtl" : "ltr"}
-      className="min-h-screen bg-gradient-to-b from-[#EBF4FF] via-[#F5F9FF] to-[#EEF5FF] dark:from-[#0B1220] dark:via-[#0F172A] dark:to-[#0B1220] text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300"
+      className="min-h-screen bg-gradient-to-b from-[#BAE6FD] via-[#E0F2FE] to-[#FEFCE8] dark:from-[#0B1A33] dark:via-[#0F172A] dark:to-[#0B1220] text-slate-800 dark:text-slate-100 flex flex-col transition-colors duration-300"
     >
       <TopNav
         user={activeUser}

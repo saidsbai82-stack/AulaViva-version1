@@ -162,7 +162,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         : `${grammarCompleted}/${GRAMMAR_LESSONS.length}`,
       pct: grammarPct,
       icon: Sparkles,
-      cardTint: "bg-white dark:bg-slate-800 border-blue-200/70 dark:border-slate-700/80 hover:border-[#1D4ED8]",
+      cardTint: "bg-[#E0F2FE] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#BAE6FD] dark:shadow-[0_6px_0_#020617]",
       iconBox: "bg-[#1D4ED8] text-white shadow-sm shadow-blue-700/25",
       barClass: "bg-[#1D4ED8]",
     },
@@ -174,7 +174,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         : `${vocabCompleted}/${VOCABULARY_DOMAINS.length}`,
       pct: vocabPct,
       icon: BookMarked,
-      cardTint: "bg-white dark:bg-slate-800 border-teal-200/70 dark:border-slate-700/80 hover:border-teal-500",
+      cardTint: "bg-[#CCFBF1] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#99F6E4] dark:shadow-[0_6px_0_#020617]",
       iconBox: "bg-teal-600 text-white shadow-sm shadow-teal-600/25",
       barClass: "bg-teal-600",
     },
@@ -184,7 +184,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       countText: isTrialRestricted ? tText(UI_STRINGS.trial.onePerLevelLabel, user.language) : undefined,
       pct: listeningPct,
       icon: Headphones,
-      cardTint: "bg-white dark:bg-slate-800 border-violet-200/70 dark:border-slate-700/80 hover:border-violet-500",
+      cardTint: "bg-[#EDE9FE] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#DDD6FE] dark:shadow-[0_6px_0_#020617]",
       iconBox: "bg-violet-600 text-white shadow-sm shadow-violet-600/25",
       barClass: "bg-violet-600",
     },
@@ -194,7 +194,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       countText: isTrialRestricted ? tText(UI_STRINGS.trial.onePerLevelLabel, user.language) : undefined,
       pct: readingPct,
       icon: FileText,
-      cardTint: "bg-white dark:bg-slate-800 border-emerald-200/70 dark:border-slate-700/80 hover:border-emerald-500",
+      cardTint: "bg-[#DCFCE7] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#BBF7D0] dark:shadow-[0_6px_0_#020617]",
       iconBox: "bg-emerald-500 text-white shadow-sm shadow-emerald-600/25",
       barClass: "bg-emerald-500",
     },
@@ -204,7 +204,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       countText: isTrialRestricted ? tText(UI_STRINGS.trial.onePerLevelLabel, user.language) : undefined,
       pct: productionPct,
       icon: PenTool,
-      cardTint: "bg-white dark:bg-slate-800 border-orange-200/70 dark:border-slate-700/80 hover:border-orange-500",
+      cardTint: "bg-[#FFE4E6] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#FECDD3] dark:shadow-[0_6px_0_#020617]",
       iconBox: "bg-orange-500 text-white shadow-sm shadow-orange-500/25",
       barClass: "bg-orange-500",
     },
@@ -214,7 +214,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       countText: `${videosCompleted}`,
       pct: videosPct,
       icon: Video,
-      cardTint: "bg-white dark:bg-slate-800 border-sky-200/70 dark:border-slate-700/80 hover:border-sky-500",
+      cardTint: "bg-[#FEF3C7] dark:bg-slate-800 border-white dark:border-slate-700/80 shadow-[0_6px_0_#FDE68A] dark:shadow-[0_6px_0_#020617]",
       iconBox: "bg-sky-500 text-white shadow-sm shadow-sky-500/25",
       barClass: "bg-sky-500",
     },
@@ -253,7 +253,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Top Row: Royal Cobalt Hero Card + Daily Goal & 7-Day Activity Card */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Royal Cobalt Hero Card (Inspired by Screenshot 3) */}
-        <div className="lg:col-span-6 rounded-3xl bg-aulaviva-gradient text-white p-6 sm:p-7 shadow-xl shadow-blue-900/15 relative overflow-hidden flex flex-col justify-between gap-5">
+        <div className="lg:col-span-6 rounded-3xl bg-aulaviva-gradient text-white p-6 sm:p-7 shadow-[0_7px_0_#172554] relative overflow-hidden flex flex-col justify-between gap-5">
+          <div className="absolute inset-0 pointer-events-none opacity-60 bg-[repeating-conic-gradient(from_0deg_at_85%_15%,rgba(255,255,255,0.07)_0deg_10deg,transparent_10deg_20deg)]" />
           <div className="absolute -end-10 -top-10 w-44 h-44 rounded-full bg-sky-400/20 blur-2xl pointer-events-none" />
           <div className="absolute -start-10 -bottom-10 w-40 h-40 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
 
@@ -271,12 +272,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
 
             <div className="shrink-0 flex flex-col items-end gap-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs font-mono-tabular font-bold border border-white/15">
-                <Flame className="w-3.5 h-3.5 text-amber-300 fill-amber-400" />
+              <div className="star-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-mono-tabular">
+                <Flame className="w-4 h-4 text-orange-500 fill-orange-400 animate-bob" />
                 <span>{user.stats.streakDays} {tText(t.daysUnit, user.language)}</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs font-mono-tabular font-bold border border-white/15">
-                <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-400" />
+              <div className="star-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-mono-tabular">
+                <Star className="w-4 h-4 text-amber-500 fill-amber-400 animate-bob" />
                 <span>{user.stats.xp} XP</span>
               </div>
             </div>
@@ -300,7 +301,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectGrammarLevel(user.level)}
-              className="w-full py-3.5 px-5 rounded-2xl bg-aulaviva-amber hover:brightness-105 text-slate-950 font-display font-extrabold text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+              className="w-full py-3.5 px-5 rounded-2xl bg-aulaviva-amber hover:brightness-105 text-[#172554] font-display font-extrabold text-base flex items-center justify-center gap-2.5 transition-all cursor-pointer"
             >
               <Play className="w-4 h-4 fill-slate-950" />
               <span>{tText(t.continueLesson, user.language)}</span>
@@ -437,11 +438,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   }
                   onNavigate(card.section);
                 }}
-                className={`p-4 rounded-3xl border shadow-soft hover:shadow-md transition-all text-start flex flex-col justify-between gap-3 group cursor-pointer ${card.cardTint}`}
+                className={`p-4 rounded-3xl border-2 hover:-translate-y-1 transition-all text-start flex flex-col justify-between gap-3 group cursor-pointer ${card.cardTint}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div
-                    className={`w-11 h-11 rounded-2xl ${card.iconBox} flex items-center justify-center shrink-0 group-hover:scale-105 transition`}
+                    className={`w-12 h-12 rounded-2xl ${card.iconBox} flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:animate-wiggle transition`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
@@ -467,9 +468,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   )}
                 </div>
 
-                <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-700 overflow-hidden">
+                <div className="w-full h-3.5 rounded-full bg-white/80 dark:bg-slate-700 shadow-[inset_0_-2px_0_#BFDBFE] dark:shadow-none overflow-hidden">
                   <div
-                    className={`h-full ${card.barClass} rounded-full transition-all duration-500`}
+                    className="h-full progress-candy rounded-full transition-all duration-1000 ease-out"
                     style={{ width: `${lockedCard ? 0 : card.pct}%` }}
                   />
                 </div>

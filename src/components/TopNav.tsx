@@ -150,8 +150,8 @@ export const TopNav: React.FC<TopNavProps> = ({
             title={label}
             className={`group relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] ${
               active
-                ? "ring-2 ring-[#1D4ED8] dark:ring-sky-400 ring-offset-2 ring-offset-[#F4F9FF] dark:ring-offset-slate-900 shadow-md shadow-blue-700/25 scale-105"
-                : "border border-slate-200/80 dark:border-slate-700/80 hover:scale-105 hover:ring-2 hover:ring-[#1D4ED8]/50 dark:hover:ring-sky-400/50 shadow-2xs"
+                ? "ring-4 ring-[#38BDF8] dark:ring-sky-400 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 shadow-[0_5px_0_#0284C7] -translate-y-1 scale-110"
+                : "border-2 border-white dark:border-slate-700/80 hover:-translate-y-0.5 hover:scale-105 shadow-[0_4px_0_#BFDBFE] dark:shadow-[0_4px_0_#020617]"
             }`}
           >
             <span className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-white flex items-center justify-center">
@@ -176,7 +176,7 @@ export const TopNav: React.FC<TopNavProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 bg-[#F4F9FF]/90 dark:bg-slate-900/90 backdrop-blur-lg border-b border-blue-100/80 dark:border-slate-800 transition-colors">
+      <header className="sticky top-0 z-30 bg-[#E0F2FE]/85 dark:bg-slate-900/90 backdrop-blur-lg rounded-b-[2rem] shadow-lip-sm transition-colors">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Zone 1: Brand Crest + AulaViva Wordmark */}
           <button
@@ -202,14 +202,14 @@ export const TopNav: React.FC<TopNavProps> = ({
 
           {/* Zone 3: XP/Streak + Fullscreen Toggle (Desktop) + User Profile Pill + Drawer Trigger */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center gap-2.5 text-xs font-mono-tabular font-bold bg-amber-50/90 dark:bg-amber-950/40 border-2 border-amber-300/90 dark:border-amber-600/60 rounded-full px-3.5 py-1 whitespace-nowrap shrink-0 shadow-2xs">
+            <div className="star-pill hidden sm:flex items-center gap-2.5 text-sm font-mono-tabular rounded-full px-4 py-1.5 whitespace-nowrap shrink-0">
               <span className="inline-flex items-center gap-1 text-orange-600 dark:text-orange-400">
-                <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
+                <Flame className="w-4 h-4 fill-orange-500 text-orange-500 animate-bob" />
                 {user.stats.streakDays}
               </span>
               <span aria-hidden="true" className="text-amber-300 dark:text-amber-700">·</span>
               <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                <Star className="w-4 h-4 fill-amber-400 text-amber-500 animate-bob" />
                 {user.stats.xp} XP
               </span>
             </div>
