@@ -966,6 +966,13 @@ async function startServer() {
     maxAnonymous: 0,
   });
 
+  // Digital Asset Links for the Android app (Google Play). express.static ignores
+  // dot-folders such as /.well-known, so this file needs its own route.
+  app.get("/.well-known/assetlinks.json", (_req, res) => {
+    res.type("application/json");
+    res.sendFile(path.resolve(__dirname, "public", ".well-known", "assetlinks.json"), { dotfiles: "allow" });
+  });
+
   // Health check
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
