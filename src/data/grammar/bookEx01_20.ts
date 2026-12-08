@@ -171,6 +171,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "3.2",
+      image: "/gramatica/3-2.jpg",
       instruction: "Continúe la descripción indicando los objetos que aparecen en el dibujo.",
       mode: "fill",
       wordBank: ["botella", "gafas", "lámpara", "lápiz", "libro", "mesa", "postal", "silla", "tijeras", "vaso"],
@@ -241,6 +242,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "4.3",
+      image: "/gramatica/4-3.jpg",
       instruction: "Escriba lo que hay en cada ilustración utilizando un, una, unos, unas y las palabras del recuadro.",
       mode: "fill",
       wordBank: ["árboles", "caballo", "casa", "chicas", "coche", "gafas", "gato", "hacha", "libros", "niños", "televisión", "vacas"],
@@ -280,6 +282,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   5: [
     {
       section: "5.1",
+      image: "/gramatica/5-1.jpg",
       instruction: "Observe las ilustraciones y complete las frases con las palabras del recuadro.",
       mode: "fill",
       wordBank: ["abogada", "actriz", "camarera", "cocinero", "estudiante", "fotógrafo", "médico", "profesora"],
@@ -357,6 +360,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "6.2",
+      image: "/gramatica/6-2.jpg",
       instruction: "Observe la ilustración y complete las frases con el, la, los, las y las palabras del recuadro.",
       mode: "fill",
       wordBank: ["hermana", "hermanos", "hijas", "madre", "marido", "padre", "tía", "tío"],
@@ -374,6 +378,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "6.3",
+      image: "/gramatica/6-3.jpg",
       instruction: "Complete las frases con las palabras del recuadro y el, la, los, las.",
       mode: "fill",
       wordBank: ["agua", "diccionario", "jardín", "luz", "tijeras", "ventana"],
@@ -484,6 +489,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "8.2",
+      image: "/gramatica/8-2.jpg",
       instruction: "Observe el mapa y complete las frases.",
       mode: "fill",
       example: "Mapa: Hotel Central (plaza de España), Museo Botero (calle Mayor), Banco Nacional (paseo del Parque), Teatro Lorca (avenida de América), Cine América (plaza Real), Hospital Universitario (paseo del Parque).",
@@ -534,17 +540,18 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   9: [
     {
       section: "9.1",
+      image: "/gramatica/9-1.jpg",
       instruction: "Escriba las horas utilizando las palabras del recuadro y la o las.",
       mode: "fill",
       wordBank: ["cuatro menos diez", "doce y cinco", "dos", "ocho y media", "once y cuarto", "tres y veinte", "una menos cuarto", "una y veinticinco"],
       items: [
         { num: 1, prompt: "___", sublabel: "Reloj 1: 3:20", answer: "las tres y veinte", isExample: true },
         { num: 2, prompt: "___", sublabel: "Reloj 2: 1:25", answer: "la una y veinticinco" },
-        { num: 3, prompt: "___", sublabel: "Reloj 3: 3:50", answer: "las cuatro menos diez" },
+        { num: 3, prompt: "___", sublabel: "Reloj 3: 12:45", answer: "la una menos cuarto" },
         { num: 4, prompt: "___", sublabel: "Reloj 4: 2:00", answer: "las dos" },
-        { num: 5, prompt: "___", sublabel: "Reloj 5: 8:30", answer: "las ocho y media" },
+        { num: 5, prompt: "___", sublabel: "Reloj 5: 3:50", answer: "las cuatro menos diez" },
         { num: 6, prompt: "___", sublabel: "Reloj 6: 12:05", answer: "las doce y cinco" },
-        { num: 7, prompt: "___", sublabel: "Reloj 7: 12:45", answer: "la una menos cuarto" },
+        { num: 7, prompt: "___", sublabel: "Reloj 7: 8:30", answer: "las ocho y media" },
         { num: 8, prompt: "___", sublabel: "Reloj 8: 11:15", answer: "las once y cuarto" },
       ],
     },
@@ -596,6 +603,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   10: [
     {
       section: "10.1",
+      image: "/gramatica/10-1.jpg",
       instruction: "Observe las ilustraciones y complete las frases utilizando las palabras del recuadro y el, la, los, las, al.",
       mode: "fill",
       wordBank: ["ajedrez", "cartas", "fútbol", "guitarra", "piano", "tenis", "trompeta", "violín"],
@@ -635,6 +643,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "10.3",
+      image: "/gramatica/10-3.jpg",
       instruction: "Complete las frases con las palabras del recuadro y con el, la, al o del si es necesario.",
       mode: "fill",
       wordBank: ["cárcel", "casa", "colegio", "cine", "correos", "hospital", "médico", "universidad"],
@@ -670,6 +679,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "11.2",
+      image: "/gramatica/11-2.jpg",
       instruction: "Observe las ilustraciones y complete las frases con el, la, los o las, con de y con las palabras dadas.",
       mode: "fill",
       items: [
@@ -704,6 +714,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   12: [
     {
       section: "12.1",
+      image: "/gramatica/12-1.jpg",
       instruction: "Complete con este, ese, aquel... y las palabras del recuadro.",
       mode: "fill",
       wordBank: ["árboles", "bolso", "gafas", "llaves", "maleta", "paraguas", "revista"],
@@ -720,6 +731,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "12.2",
+      image: "/gramatica/12-2.jpg",
       instruction: "Complete con este, ese, aquel...",
       mode: "fill",
       items: [
@@ -750,6 +762,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "12.4",
+      image: "/gramatica/12-4.jpg",
       instruction: "Complete con esto, eso o aquello.",
       mode: "fill",
       items: [
@@ -781,6 +794,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "13.2",
+      image: "/gramatica/13-2.jpg",
       instruction: "Complete las frases con los adjetivos del recuadro.",
       mode: "fill",
       wordBank: ["alegre", "campeón", "cansado", "enfermo", "fuerte", "gordo", "rubio", "triste"],
