@@ -47,6 +47,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "1.3",
+      image: "/gramatica/1-3.jpg",
       instruction: "Observe el dibujo y complete las frases con las palabras del recuadro.",
       mode: "fill",
       wordBank: ["abuela", "abuelo", "hermana", "hermano", "hija", "hijo", "madre", "padre", "tía", "tío"],
