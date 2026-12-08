@@ -180,8 +180,8 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
 
   const displayNumberById = useMemo(() => {
     const map = new Map<string, number>();
-    levelOrderedLessons.forEach((lesson, idx) => {
-      map.set(lesson.id, idx + 1);
+    levelOrderedLessons.forEach((lesson) => {
+      map.set(lesson.id, lesson.unitNumber);
     });
     return map;
   }, [levelOrderedLessons]);
