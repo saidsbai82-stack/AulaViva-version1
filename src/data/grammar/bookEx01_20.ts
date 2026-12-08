@@ -123,6 +123,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "2.3",
+      image: "/gramatica/2-3.jpg",
       instruction: "Escriba lo que hay en cada ilustración con el o la como en el ejemplo.",
       mode: "fill",
       wordBank: ["árbol", "diccionario", "gorila", "hospital", "llave", "mariposa", "nariz", "pez", "tenedor", "tren"],
