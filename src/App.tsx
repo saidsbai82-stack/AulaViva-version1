@@ -61,7 +61,7 @@ export default function App() {
   const [previewLang, setPreviewLang] = useState<UiLanguage>("ar");
   const [preferredLevel, setPreferredLevel] = useState<CefrLevel | null>(null);
   const [activeSection, setActiveSection] = useState<NavSection>("dashboard");
-  const [grammarFilterOverride, setGrammarFilterOverride] = useState<"all" | CefrLevel>("all");
+  const [grammarFilterOverride, setGrammarFilterOverride] = useState<CefrLevel | null>(null);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [unlockModalOpen, setUnlockModalOpen] = useState(false);
   const [adminAccessOpen, setAdminAccessOpen] = useState(false);
@@ -387,7 +387,7 @@ export default function App() {
     }
     setUnlockModalOpen(false);
     setShowOnboarding(false);
-    setGrammarFilterOverride("all");
+    setGrammarFilterOverride(null);
     setActiveSection("grammar");
   };
 
@@ -453,12 +453,12 @@ export default function App() {
 
   const handleNavigate = (section: NavSection) => {
     if (section === "grammar") {
-      setGrammarFilterOverride("all");
+      setGrammarFilterOverride(null);
     }
     setActiveSection(section);
   };
 
-  const handleNavigateToGrammarLevel = (lvl: CefrLevel | "all") => {
+  const handleNavigateToGrammarLevel = (lvl: CefrLevel) => {
     setGrammarFilterOverride(lvl);
     setActiveSection("grammar");
   };
@@ -545,7 +545,7 @@ export default function App() {
         {activeSection === "grammar" && (
           <GrammarView
             user={activeUser}
-            initialLevelFilter={grammarFilterOverride}
+            initialLevelFilter={grammarFilterOverride ?? undefined}
             isTrialRestricted={isTrialRestricted}
             onRequestUnlock={() => setUnlockModalOpen(true)}
             onUpdateUser={handleUpdateUser}

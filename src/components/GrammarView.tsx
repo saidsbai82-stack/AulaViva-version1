@@ -36,13 +36,13 @@ import { VerbConjugator } from "./VerbConjugator";
 
 interface GrammarViewProps {
   user: UserProfile;
-  initialLevelFilter?: "all" | CefrLevel;
+  initialLevelFilter?: CefrLevel;
   isTrialRestricted?: boolean;
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
 }
 
-const LEVEL_FILTERS: Array<"all" | CefrLevel> = ["all", "A1", "A2", "B1", "B2"];
+const LEVEL_FILTERS: CefrLevel[] = ["A1", "A2", "B1", "B2"];
 
 function normalizeBookValue(
   raw: string,
@@ -103,12 +103,12 @@ function renderFormattedText(text: string): React.ReactNode {
 
 export const GrammarView: React.FC<GrammarViewProps> = ({
   user,
-  initialLevelFilter = "all",
+  initialLevelFilter = user.level,
   isTrialRestricted = false,
   onRequestUnlock,
   onUpdateUser,
 }) => {
-  const [levelFilter, setLevelFilter] = useState<"all" | CefrLevel>(initialLevelFilter);
+  const [levelFilter, setLevelFilter] = useState<CefrLevel>(initialLevelFilter);
   const [activeSectionTab, setActiveSectionTab] = useState<"lessons" | "conjugator">("lessons");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLesson, setSelectedLesson] = useState<GrammarLesson | null>(null);
@@ -174,14 +174,14 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
 
   const levelOrderedLessons = useMemo(() => {
     return orderedLessons.filter(
-      (lesson) => levelFilter === "all" || lesson.level === levelFilter
+      (lesson) => lesson.level === levelFilter
     );
   }, [orderedLessons, levelFilter]);
 
   const displayNumberById = useMemo(() => {
     const map = new Map<string, number>();
-    levelOrderedLessons.forEach((lesson) => {
-      map.set(lesson.id, lesson.unitNumber);
+    levelOrderedLessons.forEach((lesson, idx) => {
+      map.set(lesson.id, idx + 1);
     });
     return map;
   }, [levelOrderedLessons]);
@@ -193,13 +193,10 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
       if (!q) return true;
       const displayNum = displayNumberById.get(lesson.id) ?? lesson.unitNumber;
       const displayStr = String(displayNum);
-      const unitStr = String(lesson.unitNumber);
       const subText = tText(lesson.subtitle, user.language).toLowerCase();
       return (
         displayStr === q ||
         displayStr.includes(q) ||
-        unitStr === q ||
-        unitStr.includes(q) ||
         `${prefixLower} ${displayStr}`.includes(q) ||
         `lección ${displayStr}`.includes(q) ||
         `leccion ${displayStr}`.includes(q) ||
@@ -377,7 +374,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   }, [selectedLesson, extraSectionsMap]);
 
   const handleGenerateLesson = async () => {
-    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
+    const targetLevel: CefrLevel = levelFilter;
     setGeneratingLesson(true);
     setGenError("");
     try {
@@ -695,7 +692,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    {lvl === "all" ? tText(t.allLevels, user.language) : lvl}
+                    {lvl}
                   </button>
                 ))}
               </div>
@@ -730,7 +727,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
               <span>
                 {generatingLesson
                   ? tText(t.generatingLesson, user.language)
-                  : `${tText(t.generateLessonBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+                  : `${tText(t.generateLessonBtn, user.language)} (${levelFilter})`}
               </span>
             </button>
           </div>
@@ -886,6 +883,9 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
       : null;
 
   const bookSections = activeBookSections;
+  // Show exercise numbers that follow the lesson number within the level (e.g. 13.1 -> 10.1)
+  const sectionLabel = (section: string) =>
+    section.replace(/^\d+\.(?=\d)/, `${selectedDisplayNumber}.`);
   const visibleSections =
     activeSectionFilter === "all"
       ? bookSections
@@ -1141,7 +1141,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    {sec.section}
+                    {sectionLabel(sec.section)}
                   </button>
                 ))}
               </div>
@@ -1163,7 +1163,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <div className="space-y-1.5" dir="ltr">
                     <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono-tabular flex-wrap">
                       <span className="font-extrabold px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-blue-300">
-                        {sec.section}
+                        {sectionLabel(sec.section)}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>
@@ -1227,7 +1227,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-2xl p-2 overflow-x-auto">
                     <img
                       src={sec.image}
-                      alt={`Ilustraciones del ejercicio ${sec.section}`}
+                      alt={`Ilustraciones del ejercicio ${sectionLabel(sec.section)}`}
                       className="block w-full min-w-[560px] h-auto"
                     />
                   </div>

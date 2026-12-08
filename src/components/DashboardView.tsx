@@ -38,7 +38,7 @@ interface DashboardViewProps {
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
   onNavigate: (section: NavSection) => void;
-  onSelectGrammarLevel: (level: CefrLevel | "all") => void;
+  onSelectGrammarLevel: (level: CefrLevel) => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
