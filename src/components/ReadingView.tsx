@@ -31,7 +31,10 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   const [extraQuestionsMap, setExtraQuestionsMap] = useState<
     Record<string, ReadingExercise["questions"]>
   >(() => loadGeneratedContent(user.id).extraReadingQuestions);
-  const [levelFilter, setLevelFilter] = useState<"all" | "A1" | "A2" | "B1" | "B2">("all");
+  const [levelFilter, setLevelFilter] = useState<CefrLevel>(user.level);
+  useEffect(() => {
+    setLevelFilter(user.level);
+  }, [user.level]);
   const [selectedId, setSelectedId] = useState<string>(READING_EXERCISES[0].id);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -62,9 +65,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
     isTrialRestricted && !freeTrialPassageIds.has(p.id);
 
   const filteredPassages =
-    levelFilter === "all"
-      ? passages
-      : passages.filter((p) => p.level === levelFilter);
+    passages.filter((p) => p.level === levelFilter);
   const baseCurrent =
     filteredPassages.find((p) => p.id === selectedId && !isPassageLocked(p)) ||
     filteredPassages.find((p) => !isPassageLocked(p)) ||
@@ -91,9 +92,9 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
     setActiveWord(null);
   };
 
-  const handleSelectLevelFilter = (nextFilter: "all" | "A1" | "A2" | "B1" | "B2") => {
+  const handleSelectLevelFilter = (nextFilter: CefrLevel) => {
     setLevelFilter(nextFilter);
-    const nextList = nextFilter === "all" ? passages : passages.filter((p) => p.level === nextFilter);
+    const nextList = passages.filter((p) => p.level === nextFilter);
     const preferred = nextList.find((p) => !isPassageLocked(p));
     if (preferred && preferred.id !== selectedId && !nextList.some((p) => p.id === selectedId && !isPassageLocked(p))) {
       handleSelectPassage(preferred.id);
@@ -101,7 +102,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   };
 
   const handleGenerateReading = async () => {
-    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
+    const targetLevel: CefrLevel = levelFilter;
     setGenerating(true);
     setGenError("");
     try {
@@ -254,7 +255,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
               <span>
                 {generating
                   ? tText(t.generating, user.language)
-                  : `${tText(t.generateBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+                  : `${tText(t.generateBtn, user.language)} (${levelFilter})`}
               </span>
             </button>
           </div>
@@ -271,7 +272,6 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            { id: "all" as const, label: tText(UI_STRINGS.grammar.allLevels, user.language) },
             { id: "A1" as const, label: "A1" },
             { id: "A2" as const, label: "A2" },
             { id: "B1" as const, label: "B1" },

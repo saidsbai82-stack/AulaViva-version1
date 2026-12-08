@@ -82,7 +82,10 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   const [extraQuestionsMap, setExtraQuestionsMap] = useState<Record<string, ListeningQuestion[]>>(
     () => loadGeneratedContent(user.id).extraListeningQuestions
   );
-  const [levelFilter, setLevelFilter] = useState<"all" | "A1" | "A2" | "B1" | "B2">("all");
+  const [levelFilter, setLevelFilter] = useState<CefrLevel>(user.level);
+  useEffect(() => {
+    setLevelFilter(user.level);
+  }, [user.level]);
   const [selectedId, setSelectedId] = useState<string>(LISTENING_EXERCISES[0].id);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -121,7 +124,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     isTrialRestricted && !freeTrialDrillIds.has(d.id);
 
   const filteredDrills =
-    levelFilter === "all" ? drills : drills.filter((d) => d.level === levelFilter);
+    drills.filter((d) => d.level === levelFilter);
   const baseCurrent =
     filteredDrills.find((d) => d.id === selectedId && !isDrillLocked(d)) ||
     filteredDrills.find((d) => !isDrillLocked(d)) ||
@@ -173,9 +176,9 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     setShowTranscript(false);
   };
 
-  const handleSelectLevelFilter = (nextFilter: "all" | "A1" | "A2" | "B1" | "B2") => {
+  const handleSelectLevelFilter = (nextFilter: CefrLevel) => {
     setLevelFilter(nextFilter);
-    const nextList = nextFilter === "all" ? drills : drills.filter((d) => d.level === nextFilter);
+    const nextList = drills.filter((d) => d.level === nextFilter);
     const preferred = nextList.find((d) => !isDrillLocked(d));
     if (preferred && preferred.id !== selectedId && !nextList.some((d) => d.id === selectedId && !isDrillLocked(d))) {
       handleSelectDrill(preferred.id);
@@ -237,7 +240,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   };
 
   const handleGenerateDrill = async () => {
-    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
+    const targetLevel: CefrLevel = levelFilter;
     stopAllAudio();
     setGenerating(true);
     setGenError("");
@@ -419,7 +422,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
               <span>
                 {generating
                   ? tText(t.generating, user.language)
-                  : `${tText(t.generateBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+                  : `${tText(t.generateBtn, user.language)} (${levelFilter})`}
               </span>
             </button>
           </div>
@@ -436,10 +439,6 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            {
-              id: "all" as const,
-              label: tText(UI_STRINGS.grammar.allLevels, user.language),
-            },
             { id: "A1" as const, label: "A1" },
             { id: "A2" as const, label: "A2" },
             { id: "B1" as const, label: "B1" },

@@ -27,7 +27,10 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
     loadGeneratedContent(user.id).productionTasks
   );
   const [filter, setFilter] = useState<"all" | "production" | "mediation">("all");
-  const [levelFilter, setLevelFilter] = useState<"all" | "A1" | "A2" | "B1" | "B2">("all");
+  const [levelFilter, setLevelFilter] = useState<CefrLevel>(user.level);
+  useEffect(() => {
+    setLevelFilter(user.level);
+  }, [user.level]);
   const [selectedTask, setSelectedTask] = useState<ProductionTask>(PRODUCTION_TASKS[0]);
   const [responseText, setResponseText] = useState("");
   const [evaluating, setEvaluating] = useState(false);
@@ -60,7 +63,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
   const filteredTasks = allTasks.filter((task) => {
     const matchesType = filter === "all" || task.type === filter;
-    const matchesLevel = levelFilter === "all" || task.level === levelFilter;
+    const matchesLevel = task.level === levelFilter;
     return matchesType && matchesLevel;
   });
 
@@ -86,11 +89,11 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
     setErrorMsg("");
   };
 
-  const handleSelectLevelFilter = (nextLevel: "all" | "A1" | "A2" | "B1" | "B2") => {
+  const handleSelectLevelFilter = (nextLevel: CefrLevel) => {
     setLevelFilter(nextLevel);
     const nextList = allTasks.filter((task) => {
       const matchesType = filter === "all" || task.type === filter;
-      const matchesLevel = nextLevel === "all" || task.level === nextLevel;
+      const matchesLevel = task.level === nextLevel;
       return matchesType && matchesLevel;
     });
     const preferred = nextList.find((task) => !isTaskLocked(task));
@@ -106,7 +109,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
     }
     const nextList = allTasks.filter((task) => {
       const matchesType = nextType === "all" || task.type === nextType;
-      const matchesLevel = levelFilter === "all" || task.level === levelFilter;
+      const matchesLevel = task.level === levelFilter;
       return matchesType && matchesLevel;
     });
     const preferred = nextList.find((task) => !isTaskLocked(task));
@@ -116,7 +119,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   };
 
   const handleGenerateTask = async () => {
-    const targetLevel: CefrLevel = levelFilter === "all" ? user.level : levelFilter;
+    const targetLevel: CefrLevel = levelFilter;
     const targetType = filter === "all" ? genType : filter;
     setGeneratingTask(true);
     setGenError("");
@@ -317,7 +320,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
             <span>
               {generatingTask
                 ? tText(t.generatingTask, user.language)
-                : `${tText(t.generateTaskBtn, user.language)} (${levelFilter === "all" ? user.level : levelFilter})`}
+                : `${tText(t.generateTaskBtn, user.language)} (${levelFilter})`}
             </span>
           </button>
         </div>
@@ -333,7 +336,6 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            { id: "all" as const, label: tText(UI_STRINGS.grammar.allLevels, user.language) },
             { id: "A1" as const, label: "A1" },
             { id: "A2" as const, label: "A2" },
             { id: "B1" as const, label: "B1" },
