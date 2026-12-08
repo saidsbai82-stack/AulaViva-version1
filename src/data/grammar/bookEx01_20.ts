@@ -4,6 +4,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   1: [
     {
       section: "1.1",
+      image: "/gramatica/1-1.jpg",
       instruction: "Escriba M (masculino) o F (femenino) en cada ilustración. Después, complete como en el ejemplo utilizando las palabras del recuadro con el o la.",
       mode: "fill",
       wordBank: ["cantante", "cocinero", "estudiante", "modelo", "paciente", "periodista", "pianista", "piloto", "rey", "taxista"],
