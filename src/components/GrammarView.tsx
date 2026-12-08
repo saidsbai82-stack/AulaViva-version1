@@ -1222,6 +1222,17 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   </div>
                 </div>
 
+                {/* Optional illustration */}
+                {sec.image && (
+                  <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-2xl p-2 overflow-x-auto">
+                    <img
+                      src={sec.image}
+                      alt={`Ilustraciones del ejercicio ${sec.section}`}
+                      className="block w-full min-w-[560px] h-auto"
+                    />
+                  </div>
+                )}
+
                 {/* Optional Context / Table / Reference Note */}
                 {sec.example && (
                   <div
