@@ -533,7 +533,7 @@ export const BOOK_EX_101_126: Record<number, BookExerciseSection[]> = {
   110: [
     {
       section: "110.1",
-      instruction: "Una las columnas con las preposiciones adecuadas: elija la preposición y el final de cada frase.",
+      instruction: "Complete las frases: elija la preposición adecuada y el final de cada frase.",
       mode: "match",
       matchPrefixes: ["a", "de", "en", "por"],
       matchChoices: [
@@ -797,7 +797,7 @@ export const BOOK_EX_101_126: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "114.2",
-      instruction: "Una las frases con las preposiciones adecuadas: elija la preposición y el final de cada frase.",
+      instruction: "Complete las frases: elija la preposición adecuada y el final de cada frase.",
       mode: "match",
       matchPrefixes: ["con", "contra", "sin"],
       matchChoices: [
@@ -862,7 +862,7 @@ export const BOOK_EX_101_126: Record<number, BookExerciseSection[]> = {
   115: [
     {
       section: "115.1",
-      instruction: "Una las dos columnas con las preposiciones adecuadas: elija la preposición y el final de cada frase.",
+      instruction: "Complete las frases: elija la preposición adecuada y el final de cada frase.",
       mode: "match",
       matchPrefixes: ["a", "con", "de", "en"],
       matchChoices: [
