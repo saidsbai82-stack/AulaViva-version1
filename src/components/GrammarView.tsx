@@ -1295,7 +1295,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                         }
                       >
                         {item.image && (
-                          <div className="h-32 flex items-center justify-center bg-white rounded-xl p-2">
+                          <div className="h-44 flex items-center justify-center bg-white rounded-xl p-2">
                             <img
                               src={item.image}
                               alt={`Ilustración ${item.num}`}
