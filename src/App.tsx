@@ -47,6 +47,59 @@ import type { CefrLevel, NavSection, UiLanguage, UserProfile } from "./types";
 
 const THEME_STORAGE_KEY = "aulaviva_theme_v1";
 
+const AUTO_LEVEL_ORDER: CefrLevel[] = ["A1", "A2", "B1", "B2"];
+
+function AutoLevelUp({
+  user,
+  isAdmin,
+  isTrialRestricted,
+  onUpdateUser,
+  lang,
+}: {
+  user: UserProfile;
+  isAdmin: boolean;
+  isTrialRestricted: boolean;
+  onUpdateUser: (u: UserProfile) => void;
+  lang: UiLanguage;
+}) {
+  const [notice, setNotice] = useState<CefrLevel | null>(null);
+
+  useEffect(() => {
+    if (isAdmin || isTrialRestricted) return;
+    const idx = AUTO_LEVEL_ORDER.indexOf(user.level);
+    if (idx < 0 || idx >= AUTO_LEVEL_ORDER.length - 1) return;
+    const lessons = GRAMMAR_LESSONS.filter((l) => l.level === user.level);
+    if (lessons.length === 0) return;
+    if (!lessons.every((l) => user.stats.grammarScores[l.id] !== undefined)) return;
+    const next = AUTO_LEVEL_ORDER[idx + 1];
+    onUpdateUser({
+      ...user,
+      level: next,
+      dailyTasks: [...buildDefaultDailyTasks(next), ...user.dailyTasks.filter((dt) => dt.isCustom)],
+    });
+    setNotice(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user.stats.grammarScores, user.level, isAdmin, isTrialRestricted]);
+
+  if (!notice) return null;
+  const msg = {
+    ar: `🎉 أكملت كل دروس مستواك! تمت ترقيتك تلقائيا إلى ${notice}.`,
+    es: `🎉 ¡Has completado todas las lecciones de tu nivel! Has subido automáticamente a ${notice}.`,
+    en: `🎉 You completed every lesson of your level! You've been moved up to ${notice}.`,
+    fr: `🎉 Tu as terminé toutes les leçons de ton niveau ! Tu passes automatiquement à ${notice}.`,
+  }[lang];
+  return (
+    <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+        <span>{msg}</span>
+        <button type="button" onClick={() => setNotice(null)} className="shrink-0 text-xs font-bold underline cursor-pointer">
+          OK
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [users, setUsers] = useState<UserProfile[]>(() => loadUsers());
   const [activeUserId, setActiveId] = useState<string | null>(() => {
@@ -500,29 +553,6 @@ export default function App() {
     );
   }
 
-  const [levelUpNotice, setLevelUpNotice] = useState<CefrLevel | null>(null);
-  const autoLevelOrder: CefrLevel[] = ["A1", "A2", "B1", "B2"];
-  useEffect(() => {
-    if (!activeUser || isAdminUser || isTrialRestricted) return;
-    const idx = autoLevelOrder.indexOf(activeUser.level);
-    if (idx < 0 || idx >= autoLevelOrder.length - 1) return;
-    const lessons = GRAMMAR_LESSONS.filter((l) => l.level === activeUser.level);
-    if (lessons.length === 0) return;
-    const allDone = lessons.every((l) => activeUser.stats.grammarScores[l.id] !== undefined);
-    if (!allDone) return;
-    const next = autoLevelOrder[idx + 1];
-    handleUpdateUser({
-      ...activeUser,
-      level: next,
-      dailyTasks: [
-        ...buildDefaultDailyTasks(next),
-        ...activeUser.dailyTasks.filter((dt) => dt.isCustom),
-      ],
-    });
-    setLevelUpNotice(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeUser?.stats.grammarScores, activeUser?.level, isAdminUser, isTrialRestricted]);
-
   if (showOnboarding || !activeUser) {
     return (
       <OnboardingView
@@ -556,23 +586,13 @@ export default function App() {
         onLogout={() => void handleLogout()}
       />
 
-      {levelUpNotice && (
-        <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
-          <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
-            <span>
-              {{
-                ar: `🎉 أكملت كل دروس مستواك! تمت ترقيتك تلقائيا إلى ${levelUpNotice}.`,
-                es: `🎉 ¡Has completado todas las lecciones de tu nivel! Has subido automáticamente a ${levelUpNotice}.`,
-                en: `🎉 You completed every lesson of your level! You've been moved up to ${levelUpNotice}.`,
-                fr: `🎉 Tu as terminé toutes les leçons de ton niveau ! Tu passes automatiquement à ${levelUpNotice}.`,
-              }[currentLang]}
-            </span>
-            <button type="button" onClick={() => setLevelUpNotice(null)} className="shrink-0 text-xs font-bold underline cursor-pointer">
-              OK
-            </button>
-          </div>
-        </div>
-      )}
+      <AutoLevelUp
+        user={activeUser}
+        isAdmin={isAdminUser}
+        isTrialRestricted={isTrialRestricted}
+        onUpdateUser={handleUpdateUser}
+        lang={currentLang}
+      />
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12">
         {activeSection === "dashboard" && (
           <DashboardView
