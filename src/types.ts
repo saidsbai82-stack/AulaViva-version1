@@ -198,6 +198,7 @@ export interface BookExerciseItem {
   prompt: string;
   answer: string;
   isExample?: boolean;
+  modelInImage?: boolean;
   sublabel?: string;
 }
 

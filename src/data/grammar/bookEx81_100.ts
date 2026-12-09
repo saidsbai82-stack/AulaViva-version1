@@ -742,7 +742,7 @@ export const BOOK_EX_81_100: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["apagar", "entrar", "hablar", "tirar", "empujar"],
       items: [
-        { num: 1, image: "/gramatica/93-4-1.jpg", prompt: "___.", answer: "Empujar", isExample: true },
+        { num: 1, image: "/gramatica/93-4-1.jpg", prompt: "___.", answer: "Empujar", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/93-4-2.jpg", prompt: "___.", answer: "Tirar" },
         { num: 3, image: "/gramatica/93-4-3.jpg", prompt: "___ con el conductor.", answer: "No hablar" },
         { num: 4, image: "/gramatica/93-4-4.jpg", prompt: "___.", answer: "No entrar" },

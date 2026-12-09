@@ -448,7 +448,7 @@ export const BOOK_EX_61_80: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["aterrizar", "empezar", "perder", "tener"],
       items: [
-        { num: 1, image: "/gramatica/69-4-1.jpg", prompt: "___ un niño.", answer: "Vamos a tener", isExample: true },
+        { num: 1, image: "/gramatica/69-4-1.jpg", prompt: "___ un niño.", answer: "Vamos a tener", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/69-4-2.jpg", prompt: "¡Silencio! ___ la obra.", answer: "Va a empezar" },
         { num: 3, image: "/gramatica/69-4-3.jpg", prompt: "Mira. ___ un avión.", answer: "Va a aterrizar" },
         { num: 4, image: "/gramatica/69-4-4.jpg", prompt: "¡___ el autobús!", answer: "Vamos a perder" },
@@ -752,7 +752,7 @@ export const BOOK_EX_61_80: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["cerrar (x2)", "despertar", "jugar", "pedir (x2)", "seguir", "sonreír"],
       items: [
-        { num: 1, image: "/gramatica/75-2-1.jpg", prompt: "–¿La calle Toledo, por favor? –___ todo recto.", answer: "Siga", isExample: true },
+        { num: 1, image: "/gramatica/75-2-1.jpg", prompt: "–¿La calle Toledo, por favor? –___ todo recto.", answer: "Siga", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/75-2-2.jpg", prompt: "Tengo algo para ti. ___ los ojos.", answer: "Cierra" },
         { num: 3, image: "/gramatica/75-2-3.jpg", prompt: "¡Niños! ___ en el salón.", answer: "No juguéis" },
         { num: 4, image: "/gramatica/75-2-4.jpg", prompt: "¡___ un zumo, por favor, Tomás!", answer: "Pídeme" },
@@ -789,7 +789,7 @@ export const BOOK_EX_61_80: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["conducir", "hacer (x2)", "poner", "salir", "tener", "traer", "venir"],
       items: [
-        { num: 1, image: "/gramatica/76-1-1.jpg", prompt: "___ fotos.", answer: "No hagan", isExample: true },
+        { num: 1, image: "/gramatica/76-1-1.jpg", prompt: "___ fotos.", answer: "No hagan", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/76-1-2.jpg", prompt: "___ con cuidado.", answer: "Conduce" },
         { num: 3, image: "/gramatica/76-1-3.jpg", prompt: "___ ruido, por favor.", answer: "No hagan" },
         { num: 4, image: "/gramatica/76-1-4.jpg", prompt: "___ pan, José, por favor.", answer: "Trae" },
@@ -839,7 +839,7 @@ export const BOOK_EX_61_80: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["abrocharse", "ponerse", "reírse", "sentarse"],
       items: [
-        { num: 1, image: "/gramatica/77-1-1.jpg", prompt: "___ el casco.", answer: "Pónganse", isExample: true },
+        { num: 1, image: "/gramatica/77-1-1.jpg", prompt: "___ el casco.", answer: "Pónganse", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/77-1-2.jpg", prompt: "___ los cinturones.", answer: "Abróchense" },
         { num: 3, image: "/gramatica/77-1-3.jpg", prompt: "___ . No tiene gracia.", answer: "No te rías" },
         { num: 4, image: "/gramatica/77-1-4.jpg", prompt: "___ aquí, por favor.", answer: "Siéntese" },

@@ -7,7 +7,7 @@ export const BOOK_EX_21_40: Record<number, BookExerciseSection[]> = {
       instruction: "Observe las situaciones y complete las frases con un, una... u otro, otros...",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/21-1-1.jpg", prompt: "___ tónica, por favor.", answer: "Una", isExample: true },
+        { num: 1, image: "/gramatica/21-1-1.jpg", prompt: "___ tónica, por favor.", answer: "Una", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/21-1-2.jpg", prompt: "Deme ___ bolsa, por favor. Esta está rota.", answer: "otra" },
         { num: 3, image: "/gramatica/21-1-3.jpg", prompt: "Préstame ___ libro, por favor.", answer: "un" },
         { num: 4, image: "/gramatica/21-1-4.jpg", prompt: "___ tónica, por favor.", answer: "Otra" },
@@ -733,7 +733,7 @@ export const BOOK_EX_21_40: Record<number, BookExerciseSection[]> = {
       instruction: "Escriba el pronombre correspondiente (yo, tú, él, ella, usted, nosotros, nosotras, vosotros, vosotras, ellos, ellas, ustedes).",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/34-1-1.jpg", prompt: "___", answer: "Ellas", isExample: true },
+        { num: 1, image: "/gramatica/34-1-1.jpg", prompt: "___", answer: "Ellas", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/34-1-2.jpg", prompt: "___", answer: "Nosotros" },
         { num: 3, image: "/gramatica/34-1-3.jpg", prompt: "___", answer: "Usted" },
         { num: 4, image: "/gramatica/34-1-4.jpg", prompt: "___", answer: "Yo" },
@@ -750,7 +750,7 @@ export const BOOK_EX_21_40: Record<number, BookExerciseSection[]> = {
       instruction: "Observe y escriba España, América Latina o España y América Latina.",
       mode: "choice",
       items: [
-        { num: 1, image: "/gramatica/34-2-1.jpg", prompt: "¿Cómo están ustedes? (entre amigos jóvenes) → (España / América Latina / España y América Latina)", answer: "América Latina", isExample: true },
+        { num: 1, image: "/gramatica/34-2-1.jpg", prompt: "¿Cómo están ustedes? (entre amigos jóvenes) → (España / América Latina / España y América Latina)", answer: "América Latina", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/34-2-2.jpg", prompt: "Tengo hambre. ¿Y vosotras? → (España / América Latina / España y América Latina)", answer: "España" },
         { num: 3, image: "/gramatica/34-2-3.jpg", prompt: "Pasen ustedes, por favor. (un camarero a clientes) → (España / América Latina / España y América Latina)", answer: "España y América Latina" },
         { num: 4, image: "/gramatica/34-2-4.jpg", prompt: "¿Son ustedes estudiantes? (entre jóvenes) → (España / América Latina / España y América Latina)", answer: "América Latina" },
@@ -854,7 +854,7 @@ export const BOOK_EX_21_40: Record<number, BookExerciseSection[]> = {
       instruction: "Complete con me, te, le...",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/36-1-1.jpg", prompt: "¿Qué ___ ha regalado? –___ ha regalado un pañuelo.", answer: "te | Me", isExample: true },
+        { num: 1, image: "/gramatica/36-1-1.jpg", prompt: "¿Qué ___ ha regalado? –___ ha regalado un pañuelo.", answer: "te | Me", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/36-1-2.jpg", prompt: "___ ha regalado unos libros.", answer: "Nos" },
         { num: 3, image: "/gramatica/36-1-3.jpg", prompt: "___ ha regalado una bufanda.", answer: "Le" },
         { num: 4, image: "/gramatica/36-1-4.jpg", prompt: "¿Qué ___ ha regalado a usted? –___ ha regalado perfume.", answer: "le | Me" },

@@ -7,7 +7,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       instruction: "Complete las frases utilizando pronombres (ti, mí, usted, ustedes, vosotros, vosotras, nosotros, nosotras, conmigo, contigo...).",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/41-1-1.jpg", prompt: "Para ___.", answer: "ti", isExample: true },
+        { num: 1, image: "/gramatica/41-1-1.jpg", prompt: "Para ___.", answer: "ti", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/41-1-2.jpg", prompt: "Para ___.", answer: "ustedes" },
         { num: 3, image: "/gramatica/41-1-3.jpg", prompt: "Estoy enfadada ___.", answer: "contigo" },
         { num: 4, image: "/gramatica/41-1-4.jpg", prompt: "Para ___.", answer: "vosotras" },
@@ -67,7 +67,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       instruction: "Observe las ilustraciones y complete las frases con soy, eres, es...",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/42-1-1.jpg", prompt: "–¿De dónde ___? –___ mexicanos.", answer: "sois | Somos", isExample: true },
+        { num: 1, image: "/gramatica/42-1-1.jpg", prompt: "–¿De dónde ___? –___ mexicanos.", answer: "sois | Somos", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/42-1-2.jpg", prompt: "–¿Quién ___ Liz? –___ yo.", answer: "es | Soy" },
         { num: 3, image: "/gramatica/42-1-3.jpg", prompt: "___ hermanas.", answer: "Somos" },
         { num: 4, image: "/gramatica/42-1-4.jpg", prompt: "–¿___ ustedes médicos? –No, ___ enfermeros.", answer: "Son | somos" },
@@ -114,7 +114,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       instruction: "¿Dónde están? Complete las frases con estoy, estás, está...",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/43-1-1.jpg", prompt: "___ en México.", answer: "Estoy", isExample: true },
+        { num: 1, image: "/gramatica/43-1-1.jpg", prompt: "___ en México.", answer: "Estoy", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/43-1-2.jpg", prompt: "–¿Dónde ___? –___ en Paraguay.", answer: "estáis | Estamos" },
         { num: 3, image: "/gramatica/43-1-3.jpg", prompt: "–¿Dónde ___? –___ en París.", answer: "estás | Estoy" },
       ],
@@ -125,7 +125,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["aburrida", "agotado", "contento", "de buen humor", "de mal humor", "enfadado", "resfriado", "triste"],
       items: [
-        { num: 1, image: "/gramatica/43-2-1.jpg", prompt: "___.", answer: "Estoy resfriado", isExample: true },
+        { num: 1, image: "/gramatica/43-2-1.jpg", prompt: "___.", answer: "Estoy resfriado", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/43-2-2.jpg", prompt: "¿Por qué ___?", answer: "está de buen humor" },
         { num: 3, image: "/gramatica/43-2-3.jpg", prompt: "___.", answer: "Están tristes" },
         { num: 4, image: "/gramatica/43-2-4.jpg", prompt: "___.", answer: "Estamos agotados" },
@@ -217,7 +217,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       instruction: "Utilice formas de ser o estar para completar las frases.",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/44-4-1.jpg", prompt: "¿___ lista?", answer: "Estás", isExample: true },
+        { num: 1, image: "/gramatica/44-4-1.jpg", prompt: "¿___ lista?", answer: "Estás", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/44-4-2.jpg", prompt: "Carlos ___ muy moreno.", answer: "está" },
         { num: 3, image: "/gramatica/44-4-3.jpg", prompt: "Felipe ___ muy rico.", answer: "es" },
         { num: 4, image: "/gramatica/44-4-4.jpg", prompt: "___ malo.", answer: "Está" },
@@ -248,7 +248,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["calor", "fiebre", "frío", "gripe", "hambre", "miedo", "sed", "sueño"],
       items: [
-        { num: 1, image: "/gramatica/45-2-1.jpg", prompt: "___.", answer: "Tengo sed", isExample: true },
+        { num: 1, image: "/gramatica/45-2-1.jpg", prompt: "___.", answer: "Tengo sed", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/45-2-2.jpg", prompt: "___.", answer: "Tenemos hambre" },
         { num: 3, image: "/gramatica/45-2-3.jpg", prompt: "___.", answer: "Tengo calor" },
         { num: 4, image: "/gramatica/45-2-4.jpg", prompt: "___.", answer: "Tengo miedo" },
@@ -443,7 +443,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["beber", "comer", "llevar", "pasar", "ver"],
       items: [
-        { num: 1, image: "/gramatica/48-3-1.jpg", prompt: "¿___ algo?", answer: "Ves", isExample: true },
+        { num: 1, image: "/gramatica/48-3-1.jpg", prompt: "¿___ algo?", answer: "Ves", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/48-3-2.jpg", prompt: "¿Qué ___?", answer: "comes" },
         { num: 3, image: "/gramatica/48-3-3.jpg", prompt: "¿Qué ___?", answer: "pasa" },
         { num: 4, image: "/gramatica/48-3-4.jpg", prompt: "Mira a Lucía. ___ un sombrero muy bonito.", answer: "Lleva" },
@@ -493,7 +493,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["costar", "decir", "encontrar", "morder", "oler", "poder", "querer", "sonar", "venir"],
       items: [
-        { num: 1, image: "/gramatica/49-3-1.jpg", prompt: "–¿De dónde ___? –De la piscina.", answer: "vienes", isExample: true },
+        { num: 1, image: "/gramatica/49-3-1.jpg", prompt: "–¿De dónde ___? –De la piscina.", answer: "vienes", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/49-3-2.jpg", prompt: "¿Qué ___ tomar?", answer: "quieren" },
         { num: 3, image: "/gramatica/49-3-3.jpg", prompt: "¿Qué ___? ___ oírte.", answer: "dices | No puedo" },
         { num: 4, image: "/gramatica/49-3-4.jpg", prompt: "¡Qué bien ___ estas flores!", answer: "huelen" },
@@ -546,7 +546,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["conocer", "huir", "ir", "oír", "parecer", "saber", "traer"],
       items: [
-        { num: 1, image: "/gramatica/50-3-1.jpg", prompt: "¿Adónde ___?", answer: "vais", isExample: true },
+        { num: 1, image: "/gramatica/50-3-1.jpg", prompt: "¿Adónde ___?", answer: "vais", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/50-3-2.jpg", prompt: "¿Por qué ___?", answer: "huye" },
         { num: 3, image: "/gramatica/50-3-3.jpg", prompt: "¡Socorro! ___ nadar.", answer: "No sé" },
         { num: 4, image: "/gramatica/50-3-4.jpg", prompt: "Habla más alto. ___ bien.", answer: "No oigo" },
@@ -732,7 +732,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["bañar", "bañarse", "despertar", "despertarse", "lavar", "lavarse", "manchar", "mancharse"],
       items: [
-        { num: 1, image: "/gramatica/54-1-1.jpg", prompt: "Raúl ___ coches.", answer: "lava", isExample: true },
+        { num: 1, image: "/gramatica/54-1-1.jpg", prompt: "Raúl ___ coches.", answer: "lava", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/54-1-2.jpg", prompt: "Siempre ___ la camisa.", answer: "me mancho" },
         { num: 3, image: "/gramatica/54-1-3.jpg", prompt: "María ___ a los niños a las ocho.", answer: "despierta" },
         { num: 4, image: "/gramatica/54-1-4.jpg", prompt: "___ a los niños todas las noches.", answer: "Baño" },
@@ -835,7 +835,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["bailar", "correr", "escribir", "estudiar", "hacer", "jugar", "leer", "llorar", "llover", "nevar", "ver"],
       items: [
-        { num: 1, image: "/gramatica/56-1-1.jpg", prompt: "___ una carta.", answer: "Estoy escribiendo", isExample: true },
+        { num: 1, image: "/gramatica/56-1-1.jpg", prompt: "___ una carta.", answer: "Estoy escribiendo", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/56-1-2.jpg", prompt: "___ a las cartas.", answer: "Estamos jugando" },
         { num: 3, image: "/gramatica/56-1-3.jpg", prompt: "–¿___? –No, ___.", answer: "Está lloviendo | está nevando" },
         { num: 4, image: "/gramatica/56-1-4.jpg", prompt: "–¿Qué ___ papá? –___ el periódico.", answer: "está haciendo | Está leyendo" },
