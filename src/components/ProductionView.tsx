@@ -12,6 +12,7 @@ import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface ProductionViewProps {
   user: UserProfile;
+  isAdmin?: boolean;
   isTrialRestricted?: boolean;
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
@@ -19,6 +20,7 @@ interface ProductionViewProps {
 
 export const ProductionView: React.FC<ProductionViewProps> = ({
   user,
+  isAdmin = false,
   isTrialRestricted = false,
   onRequestUnlock,
   onUpdateUser,
@@ -333,6 +335,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
       )}
 
       {/* Level Filter */}
+      {isAdmin && (
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
@@ -359,6 +362,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* Task Selector (Horizontal Scroll Strip) */}
       <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">

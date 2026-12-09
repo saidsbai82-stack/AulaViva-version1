@@ -535,6 +535,7 @@ export default function App() {
         {activeSection === "dashboard" && (
           <DashboardView
             user={activeUser}
+            isAdmin={isAdminUser}
             isTrialRestricted={isTrialRestricted}
             onRequestUnlock={() => setUnlockModalOpen(true)}
             onUpdateUser={handleUpdateUser}
@@ -545,6 +546,7 @@ export default function App() {
         {activeSection === "grammar" && (
           <GrammarView
             user={activeUser}
+            isAdmin={isAdminUser}
             initialLevelFilter={grammarFilterOverride ?? undefined}
             isTrialRestricted={isTrialRestricted}
             onRequestUnlock={() => setUnlockModalOpen(true)}
@@ -562,6 +564,7 @@ export default function App() {
         {activeSection === "reading" && (
           <ReadingView
             user={activeUser}
+            isAdmin={isAdminUser}
             isTrialRestricted={isTrialRestricted}
             onRequestUnlock={() => setUnlockModalOpen(true)}
             onUpdateUser={handleUpdateUser}
@@ -570,6 +573,7 @@ export default function App() {
         {activeSection === "listening" && (
           <ListeningView
             user={activeUser}
+            isAdmin={isAdminUser}
             isTrialRestricted={isTrialRestricted}
             onRequestUnlock={() => setUnlockModalOpen(true)}
             onUpdateUser={handleUpdateUser}
@@ -578,6 +582,7 @@ export default function App() {
         {activeSection === "production" && (
           <ProductionView
             user={activeUser}
+            isAdmin={isAdminUser}
             isTrialRestricted={isTrialRestricted}
             onRequestUnlock={() => setUnlockModalOpen(true)}
             onUpdateUser={handleUpdateUser}

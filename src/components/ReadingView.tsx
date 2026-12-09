@@ -11,6 +11,7 @@ import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface ReadingViewProps {
   user: UserProfile;
+  isAdmin?: boolean;
   isTrialRestricted?: boolean;
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
@@ -21,6 +22,7 @@ const formatReadingCategory = (category?: string): string =>
 
 export const ReadingView: React.FC<ReadingViewProps> = ({
   user,
+  isAdmin = false,
   isTrialRestricted = false,
   onRequestUnlock,
   onUpdateUser,
@@ -269,6 +271,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       )}
 
       {/* Level Filter */}
+      {isAdmin && (
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
@@ -295,6 +298,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* Passage Selector Strip */}
       <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">

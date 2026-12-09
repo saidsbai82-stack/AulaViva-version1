@@ -25,6 +25,7 @@ import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface ListeningViewProps {
   user: UserProfile;
+  isAdmin?: boolean;
   isTrialRestricted?: boolean;
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
@@ -72,6 +73,7 @@ function evaluateQuestion(
 
 export const ListeningView: React.FC<ListeningViewProps> = ({
   user,
+  isAdmin = false,
   isTrialRestricted = false,
   onRequestUnlock,
   onUpdateUser,
@@ -436,6 +438,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       )}
 
       {/* Level Filter */}
+      {isAdmin && (
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
@@ -462,6 +465,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
           );
         })}
       </div>
+      )}
 
       {/* Drill Selector */}
       <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">

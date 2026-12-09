@@ -34,6 +34,7 @@ import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 
 interface DashboardViewProps {
   user: UserProfile;
+  isAdmin?: boolean;
   isTrialRestricted?: boolean;
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
@@ -43,6 +44,7 @@ interface DashboardViewProps {
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   user,
+  isAdmin = false,
   isTrialRestricted = false,
   onRequestUnlock,
   onUpdateUser,
@@ -647,7 +649,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Connected CEFR Stage Nodes */}
           <div className="relative z-10 space-y-3">
-            {CEFR_LEVELS.map((lvl, idx) => {
+            {CEFR_LEVELS.filter((lvl) => isAdmin || lvl.code === user.level).map((lvl, idx, visibleLevels) => {
               const levelLessons = GRAMMAR_LESSONS.filter((u) => u.level === lvl.code);
               const doneInLevel = levelLessons.filter((u) => user.stats.grammarScores[u.id] !== undefined).length;
               const pct = levelLessons.length > 0 ? Math.round((doneInLevel / levelLessons.length) * 100) : 0;
@@ -661,7 +663,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
               return (
                 <div key={lvl.code} className="relative">
-                  {idx < CEFR_LEVELS.length - 1 && (
+                  {idx < visibleLevels.length - 1 && (
                     <div
                       aria-hidden="true"
                       className="absolute start-7 top-14 w-0.5 h-5 border-s-2 border-dashed border-blue-400/50 dark:border-sky-500/40"
