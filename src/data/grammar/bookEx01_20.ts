@@ -50,7 +50,6 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       instruction: "Observe el dibujo y complete las frases con las palabras del recuadro.",
       mode: "fill",
       wordBank: ["abuela", "abuelo", "hermana", "hermano", "hija", "hijo", "madre", "padre", "tía", "tío"],
-      example: "Árbol familiar: Luis y Ana (abuelos) → hijos: Julio (+ Lucía → Blanca, Pedro) y Laura (+ Gabriel → Raúl, Silvia).",
       items: [
         { num: 1, prompt: "Luis es mi ___.", sublabel: "Habla Julio (hijo de Luis y Ana)", answer: "padre", isExample: true },
         { num: 2, prompt: "Ana es mi ___.", sublabel: "Habla Julio", answer: "madre" },
@@ -173,7 +172,6 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       instruction: "Continúe la descripción indicando los objetos que aparecen en el dibujo.",
       mode: "fill",
       wordBank: ["botella", "gafas", "lámpara", "lápiz", "libro", "mesa", "postal", "silla", "tijeras", "vaso"],
-      example: "En el dibujo hay: 1 mesa, 2 botellas...",
       items: [
         { num: 1, prompt: "En el dibujo hay: 1 ___, 2 ___, 1 ___ (lámpara), 3 ___ (tijeras), 1 ___ (gafas), 2 ___ (postal), 4 ___ (libro), 3 ___ (lápiz), 4 ___ (silla), 2 ___ (vaso).", answer: "mesa | botellas | lámpara | tijeras | gafas | postales | libros | lápices | sillas | vasos" },
       ],
