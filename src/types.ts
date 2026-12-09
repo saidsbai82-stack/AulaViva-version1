@@ -209,6 +209,7 @@ export interface BookExerciseSection {
   wordBank?: string[];
   categories?: string[];
   matchChoices?: string[];
+  matchPrefixes?: string[];
   image?: string;
   imageSide?: boolean;
   example?: string;
