@@ -1238,7 +1238,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 )}
 
                 {/* Optional Context / Table / Reference Note */}
-                {sec.example && (
+                {sec.example && !(sec.items.some((i) => i.isExample) && sec.example.length < 90) && (
                   <div
                     dir="ltr"
                     className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"
@@ -1336,7 +1336,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                                         {seg && <span>{renderFormattedText(seg)}</span>}
                                         {bi < segments.length - 1 && (
                                           isModel ? (
-                                            <span className="inline-flex items-center mx-1.5 px-2.5 py-0.5 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-lg text-sm font-bold text-[#2563EB] dark:text-blue-300">
+                                            <span className="inline-flex items-center mx-1.5 font-bold underline decoration-slate-400 underline-offset-4 text-slate-800 dark:text-slate-100">
                                               {expectedSample}
                                             </span>
                                           ) : (
