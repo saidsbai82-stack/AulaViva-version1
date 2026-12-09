@@ -17,6 +17,7 @@ import { TopNav } from "./components/TopNav";
 import { VideoLearningView } from "./components/VideoLearningView";
 import { VocabularioView } from "./components/VocabularioView";
 import { auth, signInWithGooglePopup, signOutFirebase } from "./firebase";
+import { GRAMMAR_LESSONS } from "./data/curriculum";
 import { UI_STRINGS, tText } from "./i18n";
 import {
   type AccessRequestRecord,
@@ -34,6 +35,7 @@ import {
   subscribeToCloudUserData,
 } from "./services/cloudSync";
 import {
+  buildDefaultDailyTasks,
   createUserProfile,
   deleteUserFromStorage,
   getActiveUserId,
@@ -498,6 +500,29 @@ export default function App() {
     );
   }
 
+  const [levelUpNotice, setLevelUpNotice] = useState<CefrLevel | null>(null);
+  const autoLevelOrder: CefrLevel[] = ["A1", "A2", "B1", "B2"];
+  useEffect(() => {
+    if (!activeUser || isAdminUser || isTrialRestricted) return;
+    const idx = autoLevelOrder.indexOf(activeUser.level);
+    if (idx < 0 || idx >= autoLevelOrder.length - 1) return;
+    const lessons = GRAMMAR_LESSONS.filter((l) => l.level === activeUser.level);
+    if (lessons.length === 0) return;
+    const allDone = lessons.every((l) => activeUser.stats.grammarScores[l.id] !== undefined);
+    if (!allDone) return;
+    const next = autoLevelOrder[idx + 1];
+    handleUpdateUser({
+      ...activeUser,
+      level: next,
+      dailyTasks: [
+        ...buildDefaultDailyTasks(next),
+        ...activeUser.dailyTasks.filter((dt) => dt.isCustom),
+      ],
+    });
+    setLevelUpNotice(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeUser?.stats.grammarScores, activeUser?.level, isAdminUser, isTrialRestricted]);
+
   if (showOnboarding || !activeUser) {
     return (
       <OnboardingView
@@ -531,6 +556,23 @@ export default function App() {
         onLogout={() => void handleLogout()}
       />
 
+      {levelUpNotice && (
+        <div className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+            <span>
+              {{
+                ar: `🎉 أكملت كل دروس مستواك! تمت ترقيتك تلقائيا إلى ${levelUpNotice}.`,
+                es: `🎉 ¡Has completado todas las lecciones de tu nivel! Has subido automáticamente a ${levelUpNotice}.`,
+                en: `🎉 You completed every lesson of your level! You've been moved up to ${levelUpNotice}.`,
+                fr: `🎉 Tu as terminé toutes les leçons de ton niveau ! Tu passes automatiquement à ${levelUpNotice}.`,
+              }[currentLang]}
+            </span>
+            <button type="button" onClick={() => setLevelUpNotice(null)} className="shrink-0 text-xs font-bold underline cursor-pointer">
+              OK
+            </button>
+          </div>
+        </div>
+      )}
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12">
         {activeSection === "dashboard" && (
           <DashboardView
