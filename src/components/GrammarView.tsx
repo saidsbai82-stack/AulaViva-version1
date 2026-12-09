@@ -242,6 +242,16 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
       return variants.some((v) => normUser === normalizeBookValue(v, opts));
     }
 
+    if (sec.mode === "match" && sec.matchPrefixes) {
+      const userParts = [0, 1].map((idx) => partAnswers[`${sec.section}-${item.num}-${idx}`] || "");
+      return variants.some((variant) => {
+        const expectedParts = variant.split(" | ");
+        return expectedParts.every(
+          (exp, idx) => normalizeBookValue(userParts[idx], opts) === normalizeBookValue(exp, opts)
+        );
+      });
+    }
+
     if (sec.mode === "classify" || sec.mode === "match") {
       const val = partAnswers[`${sec.section}-${item.num}-0`] || "";
       const normUser = normalizeBookValue(val, opts);
@@ -1238,7 +1248,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 )}
 
                 {/* Optional Context / Table / Reference Note */}
-                {sec.example && !(sec.items.some((i) => i.isExample) && sec.example.length < 90) && (
+                {sec.example && !sec.image && !sec.items.some((i) => i.image) && !(sec.items.some((i) => i.isExample) && sec.example.length < 90) && (
                   <div
                     dir="ltr"
                     className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/60 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"
@@ -1594,7 +1604,64 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                             })()}
 
                             {/* Mode: MATCH */}
-                            {sec.mode === "match" && sec.matchChoices && (() => {
+                            {sec.mode === "match" && sec.matchChoices && sec.matchPrefixes && (() => {
+                              const prefixKey = `${sec.section}-${item.num}-0`;
+                              const endKey = `${sec.section}-${item.num}-1`;
+                              const modelParts = item.answer.split(" | ");
+                              const selectCls = `px-3 py-2 text-sm rounded-xl border focus:outline-none focus:ring-2 focus:ring-[#2563EB] ${
+                                itemCorrect
+                                  ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-950 dark:text-emerald-200"
+                                  : itemIncorrect
+                                  ? "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-200"
+                                  : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                              }`;
+                              return (
+                                <div className="space-y-2">
+                                  <div className="text-sm sm:text-base text-slate-800 dark:text-slate-100">
+                                    {item.prompt}
+                                    {isModel && (
+                                      <span className="ms-2 text-xs font-bold text-slate-500 font-mono-tabular">
+                                        ({tText(t.exampleLabel, user.language)})
+                                      </span>
+                                    )}
+                                  </div>
+                                  {isModel ? (
+                                    <div className="text-sm sm:text-base font-bold underline decoration-slate-400 underline-offset-4 text-slate-800 dark:text-slate-100">
+                                      {modelParts[0]} → {modelParts[1]}
+                                    </div>
+                                  ) : (
+                                    <div dir="ltr" className="flex flex-col sm:flex-row gap-2">
+                                      <select
+                                        value={partAnswers[prefixKey] || ""}
+                                        onChange={(e) => handleSetPart(sec.section, prefixKey, e.target.value)}
+                                        className={`${selectCls} sm:w-28`}
+                                      >
+                                        <option value="">…</option>
+                                        {sec.matchPrefixes!.map((px) => (
+                                          <option key={px} value={px}>
+                                            {px}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      <select
+                                        value={partAnswers[endKey] || ""}
+                                        onChange={(e) => handleSetPart(sec.section, endKey, e.target.value)}
+                                        className={`${selectCls} sm:flex-1 min-w-0`}
+                                      >
+                                        <option value="">{tText(t.selectMatchPlaceholder, user.language)}</option>
+                                        {sec.matchChoices!.map((ch) => (
+                                          <option key={ch} value={ch}>
+                                            {ch}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
+
+                            {sec.mode === "match" && sec.matchChoices && !sec.matchPrefixes && (() => {
                               const partKey = `${sec.section}-${item.num}-0`;
                               const chosen = isModel ? item.answer : partAnswers[partKey] || "";
                               return (
@@ -1608,7 +1675,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                                     )}
                                   </span>
                                   {isModel ? (
-                                    <span className="px-3 py-1 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-xl text-sm font-bold text-[#2563EB] dark:text-blue-300 shrink-0">
+                                    <span className="text-sm font-bold underline decoration-slate-400 underline-offset-4 text-slate-800 dark:text-slate-100 shrink-0">
                                       {chosen}
                                     </span>
                                   ) : (
