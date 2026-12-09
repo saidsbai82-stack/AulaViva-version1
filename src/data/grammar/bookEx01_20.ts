@@ -842,18 +842,19 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "14.2",
+      image: "/gramatica/14-2.jpg",
       instruction: "Complete las frases con los adjetivos del recuadro.",
       mode: "fill",
       wordBank: ["chino", "egipcio", "francés", "indio", "italiano", "mexicano", "peruano", "ruso"],
       items: [
-        { num: 1, prompt: "Soy ___.", sublabel: "Chica de Perú", answer: "peruana", isExample: true },
-        { num: 2, prompt: "Somos ___.", sublabel: "Dos chicas ante la Gran Muralla", answer: "chinas" },
-        { num: 3, prompt: "Somos ___.", sublabel: "Dos chicos ante las pirámides", answer: "egipcios" },
-        { num: 4, prompt: "Soy ___.", sublabel: "Chica ante la Torre Eiffel", answer: "francesa" },
-        { num: 5, prompt: "Somos ___.", sublabel: "Dos chicas ante el Coliseo", answer: "italianas" },
-        { num: 6, prompt: "Somos ___.", sublabel: "Dos chicos con sombrero mexicano", answer: "mexicanos" },
-        { num: 7, prompt: "Soy ___.", sublabel: "Chica ante el Taj Mahal", answer: "india" },
-        { num: 8, prompt: "Somos ___.", sublabel: "Dos chicos con gorro ruso ante el Kremlin", answer: "rusos" },
+        { num: 1, prompt: "Soy ___.", answer: "peruana", isExample: true },
+        { num: 2, prompt: "Somos ___.", answer: "chinas" },
+        { num: 3, prompt: "Somos ___.", answer: "egipcios" },
+        { num: 4, prompt: "Soy ___.", answer: "francesa" },
+        { num: 5, prompt: "Somos ___.", answer: "italianas" },
+        { num: 6, prompt: "Somos ___.", answer: "mexicanos" },
+        { num: 7, prompt: "Soy ___.", answer: "india" },
+        { num: 8, prompt: "Somos ___.", answer: "rusos" },
       ],
     },
     {
@@ -908,14 +909,15 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "15.3",
+      image: "/gramatica/15-3.jpg",
       instruction: "Complete las frases con la forma comparativa de los adjetivos del recuadro.",
       mode: "fill",
       wordBank: ["alto", "fuerte", "rápido", "viejo"],
       items: [
-        { num: 1, prompt: "Soy ___.", sublabel: "Chico forzudo frente a otro", answer: "más fuerte que tú", isExample: true },
-        { num: 2, prompt: "Soy ___.", sublabel: "Chica más alta hablando con dos chicas", answer: "más alta que vosotras" },
-        { num: 3, prompt: "Sois ___.", sublabel: "Dos jóvenes hablando con dos mayores", answer: "mayores que nosotros" },
-        { num: 4, prompt: "Eres ___.", sublabel: "Un corredor adelantando a otro", answer: "menos rápido que yo" },
+        { num: 1, prompt: "Soy ___.", answer: "más fuerte que tú", isExample: true },
+        { num: 2, prompt: "Soy ___.", answer: "más alto que vosotras || más alta que vosotras" },
+        { num: 3, prompt: "Sois ___.", answer: "mayores que nosotros" },
+        { num: 4, prompt: "Eres ___.", answer: "menos rápido que yo" },
       ],
     },
     {
@@ -1058,9 +1060,9 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   18: [
     {
       section: "18.1",
+      image: "/gramatica/18-1.jpg",
       instruction: "Observe los árboles genealógicos y complete las frases con mi, tu, su...",
       mode: "fill",
-      example: "Familia Suárez: Lucas-María → Rosa y Begoña (+ Alfonso → Arturo, Carlota). Familia Salina: Julio-Rosario → Carmelo (+ Justa → Blanca, Lucía, Emilio) y Lupe.",
       items: [
         { num: 1, prompt: "ARTURO: ¿Cómo se llaman ___ padres, Blanca?", answer: "tus", isExample: true },
         { num: 2, prompt: "EMILIO: ___ hermanas se llaman Blanca y Lucía.", answer: "Mis" },
@@ -1110,17 +1112,18 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   19: [
     {
       section: "19.1",
+      image: "/gramatica/19-1.jpg",
       instruction: "Complete las frases como en el ejemplo.",
       mode: "fill",
       items: [
-        { num: 1, prompt: "¿De quién son estas llaves? Son ___.", sublabel: "Las llaves pertenecen al que habla", answer: "mías", isExample: true },
-        { num: 2, prompt: "¿De quién es este libro? Es ___.", sublabel: "El libro pertenece al que habla", answer: "mío" },
-        { num: 3, prompt: "¿De quién es este paraguas? Es ___.", sublabel: "Señala a una tercera persona", answer: "suyo" },
-        { num: 4, prompt: "¿De quién son estos CD? Son ___.", sublabel: "Hablan dos personas sobre sus CD", answer: "nuestros" },
-        { num: 5, prompt: "¿Son ___ estos libros?", sublabel: "Pregunta a varias personas (vosotros)", answer: "vuestros" },
-        { num: 6, prompt: "¿Son ___ estas maletas?", sublabel: "Pregunta a varias chicas sobre las maletas de ellas/ustedes", answer: "suyas" },
-        { num: 7, prompt: "¿Es ___ este reloj?", sublabel: "Pregunta a tú / usted", answer: "tuyo || suyo" },
-        { num: 8, prompt: "¿Es ___ esta bufanda?", sublabel: "Pregunta a usted", answer: "suya" },
+        { num: 1, prompt: "¿De quién son estas llaves? Son ___.", answer: "mías", isExample: true },
+        { num: 2, prompt: "¿De quién es este libro? Es ___.", answer: "mío" },
+        { num: 3, prompt: "¿De quién es este paraguas? Es ___.", answer: "suyo" },
+        { num: 4, prompt: "¿De quién son estos CD? Son ___.", answer: "nuestros" },
+        { num: 5, prompt: "¿Son ___ estos libros?", answer: "vuestros" },
+        { num: 6, prompt: "¿Son ___ estas maletas?", answer: "suyas" },
+        { num: 7, prompt: "¿Es ___ este reloj?", answer: "tuyo || suyo" },
+        { num: 8, prompt: "¿Es ___ esta bufanda?", answer: "suya" },
       ],
     },
     {
@@ -1159,18 +1162,19 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
   20: [
     {
       section: "20.1",
+      image: "/gramatica/20-1.jpg",
       instruction: "Observe las ilustraciones y complete las frases con todo, algún, un, ningún... y las palabras del recuadro.",
       mode: "fill",
       wordBank: ["caja", "coche", "manzana", "pera", "plato", "vaso"],
       items: [
-        { num: 1, prompt: "___ están vacías.", sublabel: "Ilustración 1: todas las cajas abiertas y vacías", answer: "Todas las cajas", isExample: true },
-        { num: 2, prompt: "___ están cerradas.", sublabel: "Ilustración 2: algunas cajas cerradas", answer: "Algunas cajas" },
-        { num: 3, prompt: "___ están rotos.", sublabel: "Ilustración 3: algunos platos rotos", answer: "Algunos platos" },
-        { num: 4, prompt: "___ está roto.", sublabel: "Ilustración 4: un vaso roto entre otros sanos", answer: "Un vaso" },
-        { num: 5, prompt: "___ están parados.", sublabel: "Ilustración 5: todos los coches en atasco", answer: "Todos los coches" },
-        { num: 6, prompt: "___ está podrida.", sublabel: "Ilustración 6: una manzana podrida", answer: "Una manzana" },
-        { num: 7, prompt: "___ está podrida.", sublabel: "Ilustración 7: ninguna pera podrida", answer: "Ninguna pera" },
-        { num: 8, prompt: "___ están relucientes.", sublabel: "Ilustración 8: algunos vasos brillando", answer: "Algunos vasos" },
+        { num: 1, prompt: "___ están vacías.", answer: "Todas las cajas", isExample: true },
+        { num: 2, prompt: "___ están cerradas.", answer: "Algunas cajas" },
+        { num: 3, prompt: "___ están rotos.", answer: "Algunos platos" },
+        { num: 4, prompt: "___ está roto.", answer: "Un vaso" },
+        { num: 5, prompt: "___ están parados.", answer: "Todos los coches" },
+        { num: 6, prompt: "___ está podrida.", answer: "Una manzana" },
+        { num: 7, prompt: "___ está podrida.", answer: "Ninguna pera" },
+        { num: 8, prompt: "___ están relucientes.", answer: "Algunos vasos" },
       ],
     },
     {
