@@ -10,7 +10,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
       items: [
         { num: 1, prompt: "Para ___.", answer: "ti", isExample: true },
         { num: 2, prompt: "Para ___.", answer: "ustedes" },
-        { num: 3, prompt: "Estoy enfadada con ___.", answer: "contigo" },
+        { num: 3, prompt: "Estoy enfadada ___.", answer: "contigo" },
         { num: 4, prompt: "Para ___.", answer: "vosotras" },
         { num: 5, prompt: "–¿Es para ___? Gracias.", answer: "nosotros" },
         { num: 6, prompt: "Buenos días, don Salvador. Me gustaría hablar con ___.", answer: "usted" },
@@ -141,17 +141,16 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
     },
     {
       section: "43.3",
-      image: "/gramatica/43-3.jpg",
       instruction: "Describa cada ilustración utilizando está o están y las palabras del recuadro.",
       mode: "fill",
       wordBank: ["abierta", "apagada", "cerrada", "limpios", "nublado", "sucios"],
       items: [
-        { num: 1, prompt: "La ventana ___.", answer: "está abierta", isExample: true },
-        { num: 2, prompt: "La puerta ___.", answer: "está cerrada" },
-        { num: 3, prompt: "Los vasos ___.", answer: "están limpios" },
-        { num: 4, prompt: "El cielo ___.", answer: "está nublado" },
-        { num: 5, prompt: "La televisión ___.", answer: "está apagada" },
-        { num: 6, prompt: "Los platos ___.", answer: "están sucios" },
+        { num: 1, image: "/gramatica/43-3-1.jpg", prompt: "La ventana ___.", answer: "está abierta", isExample: true },
+        { num: 2, image: "/gramatica/43-3-2.jpg", prompt: "La puerta ___.", answer: "está cerrada" },
+        { num: 3, image: "/gramatica/43-3-3.jpg", prompt: "Los vasos ___.", answer: "están limpios" },
+        { num: 4, image: "/gramatica/43-3-4.jpg", prompt: "El cielo ___.", answer: "está nublado" },
+        { num: 5, image: "/gramatica/43-3-5.jpg", prompt: "La televisión ___.", answer: "está apagada" },
+        { num: 6, image: "/gramatica/43-3-6.jpg", prompt: "Los platos ___.", answer: "están sucios" },
       ],
     },
     {
@@ -286,6 +285,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
     {
       section: "46.1",
       image: "/gramatica/46-1.jpg",
+      imageSide: true,
       instruction: "¿Qué hay en la habitación? Observe la ilustración y escriba frases con hay en forma afirmativa o negativa.",
       mode: "fill",
       items: [
@@ -321,6 +321,7 @@ export const BOOK_EX_41_60: Record<number, BookExerciseSection[]> = {
     {
       section: "46.3",
       image: "/gramatica/46-3.jpg",
+      imageSide: true,
       instruction: "¿Qué hay en la nevera? Observe la ilustración y escriba frases con hay en forma afirmativa o negativa.",
       mode: "fill",
       items: [

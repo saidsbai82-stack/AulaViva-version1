@@ -1223,7 +1223,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 </div>
 
                 {/* Optional illustration */}
-                {sec.image && (
+                {sec.image && !sec.imageSide && (
                   <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-2xl p-2 overflow-x-auto">
                     <img
                       src={sec.image}
@@ -1265,14 +1265,44 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 )}
 
                 {/* Section Items */}
-                <div dir="ltr" className="divide-y divide-slate-100 dark:divide-slate-700/70">
+                <div dir="ltr" className={sec.imageSide ? "flex flex-col md:flex-row md:items-start gap-5" : ""}>
+                {sec.image && sec.imageSide && (
+                  <img
+                    src={sec.image}
+                    alt={`Ilustración del ejercicio ${sectionLabel(sec.section)}`}
+                    className="block w-full max-w-[280px] h-auto mx-auto md:mx-0 shrink-0 md:sticky md:top-24 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white"
+                  />
+                )}
+                <div
+                  className={
+                    sec.items.some((i) => i.image)
+                      ? "grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-3 gap-4"
+                      : "flex-1 min-w-0 w-full divide-y divide-slate-100 dark:divide-slate-700/70"
+                  }
+                >
                   {sec.items.map((item) => {
                     const isModel = !!item.isExample;
                     const itemCorrect = !isModel && isChecked && evaluateBookItem(sec, item);
                     const itemIncorrect = !isModel && isChecked && !itemCorrect;
 
                     return (
-                      <div key={item.num} className="py-3.5 first:pt-0 last:pb-0 space-y-2">
+                      <div
+                        key={item.num}
+                        className={
+                          item.image
+                            ? "min-w-0 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3"
+                            : "py-3.5 first:pt-0 last:pb-0 space-y-2"
+                        }
+                      >
+                        {item.image && (
+                          <div className="h-32 flex items-center justify-center bg-white rounded-xl p-2">
+                            <img
+                              src={item.image}
+                              alt={`Ilustración ${item.num}`}
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </div>
+                        )}
                         <div className="flex items-start gap-3">
                           <span className="font-mono-tabular text-xs font-bold text-slate-400 pt-1.5 w-6 shrink-0">
                             {item.num}.
@@ -1632,6 +1662,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                       </div>
                     );
                   })}
+                </div>
                 </div>
               </section>
             );

@@ -193,6 +193,7 @@ export interface GrammarExercise {
 export type BookExerciseMode = "fill" | "choice" | "classify" | "order" | "match";
 
 export interface BookExerciseItem {
+  image?: string;
   num: number;
   prompt: string;
   answer: string;
@@ -208,6 +209,7 @@ export interface BookExerciseSection {
   categories?: string[];
   matchChoices?: string[];
   image?: string;
+  imageSide?: boolean;
   example?: string;
   allowZeroArticle?: boolean;
   strictAccents?: boolean;
