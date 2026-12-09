@@ -1303,7 +1303,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                             />
                           </div>
                         )}
-                        <div className="flex items-start gap-3">
+                        <div className={item.modelInImage ? "hidden" : "flex items-start gap-3"}>
                           <span className="font-mono-tabular text-xs font-bold text-slate-400 pt-1.5 w-6 shrink-0">
                             {item.num}.
                           </span>

@@ -377,7 +377,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["agua", "diccionario", "jardín", "luz", "tijeras", "ventana"],
       items: [
-        { num: 1, image: "/gramatica/6-3-1.jpg", prompt: "Susana está en ___.", answer: "el jardín", isExample: true },
+        { num: 1, image: "/gramatica/6-3-1.jpg", prompt: "Susana está en ___.", answer: "el jardín", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/6-3-2.jpg", prompt: "Cierra ___, por favor.", answer: "la ventana" },
         { num: 3, image: "/gramatica/6-3-3.jpg", prompt: "Pásame ___, por favor.", answer: "el agua" },
         { num: 4, image: "/gramatica/6-3-4.jpg", prompt: "Déjame ___.", answer: "el diccionario" },
@@ -672,7 +672,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       instruction: "Observe las ilustraciones y complete las frases con el, la, los o las, con de y con las palabras dadas.",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/11-2-1.jpg", prompt: "–¿Qué gafas le gustan? –(derecha / izquierda) ___.", answer: "Las de la derecha", isExample: true },
+        { num: 1, image: "/gramatica/11-2-1.jpg", prompt: "–¿Qué gafas le gustan? –(derecha / izquierda) ___.", answer: "Las de la derecha", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/11-2-2.jpg", prompt: "–¿Quién es Alberto? –(pelo corto / pelo largo) ___.", answer: "El del pelo corto" },
         { num: 3, image: "/gramatica/11-2-3.jpg", prompt: "Me gusta más (derecha / izquierda) ___.", answer: "la de la izquierda" },
         { num: 4, image: "/gramatica/11-2-4.jpg", prompt: "–¿Qué galletas te gustan más? –(chocolate / coco) ___.", answer: "Las de chocolate" },
@@ -833,7 +833,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["chino", "egipcio", "francés", "indio", "italiano", "mexicano", "peruano", "ruso"],
       items: [
-        { num: 1, image: "/gramatica/14-2-1.jpg", prompt: "Soy ___.", answer: "peruana", isExample: true },
+        { num: 1, image: "/gramatica/14-2-1.jpg", prompt: "Soy ___.", answer: "peruana", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/14-2-2.jpg", prompt: "Somos ___.", answer: "chinas" },
         { num: 3, image: "/gramatica/14-2-3.jpg", prompt: "Somos ___.", answer: "egipcios" },
         { num: 4, image: "/gramatica/14-2-4.jpg", prompt: "Soy ___.", answer: "francesa" },
@@ -899,7 +899,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       mode: "fill",
       wordBank: ["alto", "fuerte", "rápido", "viejo"],
       items: [
-        { num: 1, image: "/gramatica/15-3-1.jpg", prompt: "Soy ___.", answer: "más fuerte que tú", isExample: true },
+        { num: 1, image: "/gramatica/15-3-1.jpg", prompt: "Soy ___.", answer: "más fuerte que tú", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/15-3-2.jpg", prompt: "Soy ___.", answer: "más alto que vosotras || más alta que vosotras" },
         { num: 3, image: "/gramatica/15-3-3.jpg", prompt: "Sois ___.", answer: "mayores que nosotros" },
         { num: 4, image: "/gramatica/15-3-4.jpg", prompt: "Eres ___.", answer: "menos rápido que yo" },
@@ -1100,7 +1100,7 @@ export const BOOK_EX_01_20: Record<number, BookExerciseSection[]> = {
       instruction: "Complete las frases como en el ejemplo.",
       mode: "fill",
       items: [
-        { num: 1, image: "/gramatica/19-1-1.jpg", prompt: "¿De quién son estas llaves? Son ___.", answer: "mías", isExample: true },
+        { num: 1, image: "/gramatica/19-1-1.jpg", prompt: "¿De quién son estas llaves? Son ___.", answer: "mías", isExample: true, modelInImage: true },
         { num: 2, image: "/gramatica/19-1-2.jpg", prompt: "¿De quién es este libro? Es ___.", answer: "mío" },
         { num: 3, image: "/gramatica/19-1-3.jpg", prompt: "¿De quién es este paraguas? Es ___.", answer: "suyo" },
         { num: 4, image: "/gramatica/19-1-4.jpg", prompt: "¿De quién son estos CD? Son ___.", answer: "nuestros" },
