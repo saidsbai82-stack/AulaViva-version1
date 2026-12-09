@@ -36,6 +36,7 @@ import { VerbConjugator } from "./VerbConjugator";
 
 interface GrammarViewProps {
   user: UserProfile;
+  isAdmin?: boolean;
   initialLevelFilter?: CefrLevel;
   isTrialRestricted?: boolean;
   onRequestUnlock?: () => void;
@@ -103,12 +104,13 @@ function renderFormattedText(text: string): React.ReactNode {
 
 export const GrammarView: React.FC<GrammarViewProps> = ({
   user,
+  isAdmin = false,
   initialLevelFilter = user.level,
   isTrialRestricted = false,
   onRequestUnlock,
   onUpdateUser,
 }) => {
-  const [levelFilter, setLevelFilter] = useState<CefrLevel>(initialLevelFilter);
+  const [levelFilter, setLevelFilter] = useState<CefrLevel>(isAdmin ? initialLevelFilter : user.level);
   const [activeSectionTab, setActiveSectionTab] = useState<"lessons" | "conjugator">("lessons");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLesson, setSelectedLesson] = useState<GrammarLesson | null>(null);
@@ -141,10 +143,10 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
   }, [user.id]);
 
   useEffect(() => {
-    setLevelFilter(initialLevelFilter);
+    setLevelFilter(isAdmin ? initialLevelFilter : user.level);
     setSelectedLesson(null);
     setActiveSectionTab("lessons");
-  }, [initialLevelFilter, isTrialRestricted]);
+  }, [initialLevelFilter, isTrialRestricted, isAdmin, user.level]);
 
   const isRtl = user.language === "ar";
   const t = UI_STRINGS.grammar;
@@ -680,6 +682,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 />
               </div>
 
+              {isAdmin && (
               <div className="flex items-center gap-1 p-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 rounded-2xl self-start overflow-x-auto no-scrollbar max-w-full">
                 {LEVEL_FILTERS.map((lvl) => (
                   <button
@@ -696,6 +699,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                   </button>
                 ))}
               </div>
+              )}
             </div>
           )}
         </div>
