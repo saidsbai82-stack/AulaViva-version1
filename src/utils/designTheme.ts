@@ -1,0 +1,29 @@
+export type DesignTheme = "classic" | "daftari";
+
+const KEY = "aulaviva-design-theme";
+
+export function getDesignTheme(): DesignTheme {
+  try {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "daftari" || q === "classic") {
+      localStorage.setItem(KEY, q);
+      return q;
+    }
+    return localStorage.getItem(KEY) === "daftari" ? "daftari" : "classic";
+  } catch {
+    return "classic";
+  }
+}
+
+export function applyDesignTheme(theme: DesignTheme): void {
+  const root = document.documentElement;
+  if (theme === "daftari") root.setAttribute("data-theme", "daftari");
+  else root.removeAttribute("data-theme");
+  try {
+    localStorage.setItem(KEY, theme);
+  } catch {
+    // ignore
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme === "daftari" ? "#06423E" : "#1D4ED8");
+}

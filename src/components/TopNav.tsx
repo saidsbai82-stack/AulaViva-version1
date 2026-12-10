@@ -1,13 +1,18 @@
 import React, { useEffect, useState } from "react";
 import {
+  BookOpen,
   Cloud,
   Flame,
+  Headphones,
   Home,
+  LayoutGrid,
   LogIn,
   LogOut,
   Maximize2,
   Menu,
   Minimize2,
+  Newspaper,
+  Palette,
   ShieldCheck,
   Star,
   User,
@@ -16,6 +21,23 @@ import {
 import { UI_STRINGS, tText } from "../i18n";
 import type { NavSection, UserProfile } from "../types";
 import { BrandCrest } from "./BrandCrest";
+import { applyDesignTheme, getDesignTheme, type DesignTheme } from "../utils/designTheme";
+
+interface BottomTab {
+  id: NavSection | "more";
+  Icon: React.ComponentType<{ className?: string }>;
+  gradient: string;
+  glow: string;
+  label: { ar: string; es: string; en: string; fr: string };
+}
+
+const BOTTOM_TABS: BottomTab[] = [
+  { id: "dashboard", Icon: Home, gradient: "from-[#49C8D4] to-[#008998]", glow: "rgba(0,137,152,.35)", label: { ar: "الرئيسية", es: "Inicio", en: "Home", fr: "Accueil" } },
+  { id: "grammar", Icon: BookOpen, gradient: "from-[#83B3F7] to-[#396CE2]", glow: "rgba(57,108,226,.35)", label: { ar: "القواعد", es: "Gramática", en: "Grammar", fr: "Grammaire" } },
+  { id: "reading", Icon: Newspaper, gradient: "from-[#BAA0F9] to-[#8349E4]", glow: "rgba(131,73,228,.35)", label: { ar: "قراءة", es: "Lectura", en: "Reading", fr: "Lecture" } },
+  { id: "listening", Icon: Headphones, gradient: "from-[#FBB987] to-[#E37832]", glow: "rgba(227,120,50,.35)", label: { ar: "استماع", es: "Escucha", en: "Listening", fr: "Écoute" } },
+  { id: "more", Icon: LayoutGrid, gradient: "from-[#76E19D] to-[#2E9D56]", glow: "rgba(46,157,86,.35)", label: { ar: "المزيد", es: "Más", en: "More", fr: "Plus" } },
+];
 
 interface TopNavProps {
   user: UserProfile;
@@ -101,6 +123,13 @@ export const TopNav: React.FC<TopNavProps> = ({
 }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [designTheme, setDesignTheme] = useState<DesignTheme>(() => getDesignTheme());
+
+  const toggleDesignTheme = () => {
+    const next: DesignTheme = designTheme === "daftari" ? "classic" : "daftari";
+    applyDesignTheme(next);
+    setDesignTheme(next);
+  };
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -277,7 +306,7 @@ export const TopNav: React.FC<TopNavProps> = ({
               ) : (
                 <User className="w-4 h-4 text-[#1D4ED8] dark:text-blue-400 shrink-0" />
               )}
-              <span className="max-w-[96px] truncate">{user.name}</span>
+              <span className="hidden min-[430px]:inline max-w-[96px] truncate">{user.name}</span>
               {user.isCloud && (
                 <Cloud
                   className="w-3.5 h-3.5 text-emerald-500 shrink-0"
@@ -301,10 +330,57 @@ export const TopNav: React.FC<TopNavProps> = ({
         </div>
 
         {/* Sub-bar at top for tablet/mobile screens (< xl) — Icon-Only Section Bar with Hover/Focus Labels */}
-        <div className="xl:hidden border-t border-blue-100/70 dark:border-slate-800/80 px-2 sm:px-3 py-1.5 flex items-center justify-center">
+        <div className="topnav-subbar xl:hidden border-t border-blue-100/70 dark:border-slate-800/80 px-2 sm:px-3 py-1.5 flex items-center justify-center">
           {renderIconOnlyModules()}
         </div>
       </header>
+
+      {/* Floating bottom navigation (mobile, Daftari theme only) */}
+      <nav
+        aria-label="Bottom navigation"
+        className="daftari-only md:hidden fixed bottom-3 inset-x-3 z-40 rounded-[2rem] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-100 dark:border-slate-800 shadow-[0_12px_40px_rgba(6,66,62,0.18)] px-2 pt-2 pb-2.5"
+      >
+        <ul className="flex items-end justify-between">
+          {BOTTOM_TABS.map((tab) => {
+            const active = tab.id !== "more" && activeSection === tab.id;
+            const label = tab.label[user.language];
+            return (
+              <li key={tab.id} className="flex-1 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => (tab.id === "more" ? setDrawerOpen(true) : handleSelect(tab.id))}
+                  aria-label={label}
+                  aria-current={active ? "page" : undefined}
+                  className="flex flex-col items-center gap-1 cursor-pointer focus-visible:outline-none"
+                >
+                  <span
+                    className={`flex items-center justify-center rounded-[14px] transition-all duration-200 ${
+                      active ? "w-12 h-12 -translate-y-1.5 bg-[#EEFAFE] dark:bg-slate-800" : "w-10 h-10"
+                    }`}
+                  >
+                    <span
+                      className={`flex items-center justify-center rounded-xl bg-gradient-to-br ${tab.gradient} text-white ${
+                        active ? "w-10 h-10" : "w-9 h-9"
+                      }`}
+                      style={{ boxShadow: `0 6px 12px ${tab.glow}` }}
+                    >
+                      <tab.Icon className="w-5 h-5" />
+                    </span>
+                  </span>
+                  <span
+                    className={`text-[11px] font-semibold leading-none ${
+                      active ? "text-[#06423E] dark:text-white" : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                  <span className={`h-[3px] w-4 rounded-full ${active ? "bg-[#008998]" : "bg-transparent"}`} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
 
       {/* Slide-out Navigation Drawer */}
       {drawerOpen && (
@@ -426,6 +502,24 @@ export const TopNav: React.FC<TopNavProps> = ({
                 </div>
                 <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">
                   <User className="w-5 h-5" />
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={toggleDesignTheme}
+                className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 text-start transition-all flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    {{ ar: "التصميم", es: "Diseño", en: "Design", fr: "Design" }[user.language]}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {designTheme === "daftari" ? "Daftari" : "Classic"} →{" "}
+                    {designTheme === "daftari" ? "Classic" : "Daftari"}
+                  </div>
+                </div>
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#49C8D4] to-[#008998] flex items-center justify-center text-white shrink-0">
+                  <Palette className="w-5 h-5" />
                 </div>
               </button>
             </div>

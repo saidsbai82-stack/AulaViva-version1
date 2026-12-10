@@ -84,10 +84,12 @@
     background-image: var(--canvas-gradient);
     background-attachment: fixed;
     -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
   }
 
   body {
     min-height: 100vh;
+    overflow-x: clip;
   }
 
   h1, h2, h3 {
@@ -272,4 +274,139 @@ button:active img {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================
+   Optional theme: "Daftari" (flat white cards on cool grey, deep teal
+   primary, warm orange CTA, soft shadows, floating bottom nav on mobile).
+   Activated with ?theme=daftari or from the menu. Classic stays default.
+   ========================================================== */
+html[data-theme="daftari"] {
+  --color-blue-50: #F1FCFD;
+  --color-sky-50: #F1FCFD;
+  --color-blue-100: #DDF6F8;
+  --color-sky-100: #DDF6F8;
+  --color-blue-200: #B7EBEF;
+  --color-sky-200: #B7EBEF;
+  --color-blue-300: #84DAE2;
+  --color-sky-300: #84DAE2;
+  --color-blue-400: #49C8D4;
+  --color-sky-400: #49C8D4;
+  --color-blue-500: #19A5B2;
+  --color-sky-500: #19A5B2;
+  --color-blue-600: #008998;
+  --color-sky-600: #008998;
+  --color-blue-700: #0A6E78;
+  --color-sky-700: #0A6E78;
+  --color-blue-800: #095354;
+  --color-sky-800: #095354;
+  --color-blue-900: #06423E;
+  --color-sky-900: #06423E;
+  --color-blue-950: #042F2C;
+  --color-sky-950: #042F2C;
+  --brand-blue: #0B7F83;
+  --brand-deep: #06423E;
+  --brand-sky: #008998;
+  --ink: #1A1A1A;
+  --ink-strong: #1A1A1A;
+  --surface-canvas: #F5F6F9;
+  --surface-subtle: #F1FCFD;
+  --border-soft: #E6EAF0;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --lip-card: 0 10px 30px rgba(6, 66, 62, 0.08);
+  --lip-card-sm: 0 4px 16px rgba(6, 66, 62, 0.07);
+  --lip-dock: 0 12px 40px rgba(6, 66, 62, 0.18);
+  --lip-navy: 0 8px 20px rgba(6, 66, 62, 0.28);
+  --lip-gold: 0 8px 20px rgba(246, 131, 52, 0.35);
+  --lip-green: 0 8px 20px rgba(46, 157, 86, 0.3);
+  --lip-sky: 0 8px 20px rgba(0, 137, 152, 0.3);
+  --canvas-gradient: linear-gradient(#F5F6F9, #F5F6F9);
+}
+html[data-theme="daftari"].dark {
+  --surface-canvas: #0B1220;
+  --canvas-gradient: linear-gradient(180deg, #0B1A33 0%, #0F172A 50%, #0B1220 100%);
+}
+html[data-theme="daftari"]:not(.dark) .min-h-screen.bg-gradient-to-b {
+  background-image: none;
+  background-color: #F5F6F9;
+}
+html[data-theme="daftari"]:not(.dark) header.sticky {
+  background: rgba(255, 255, 255, 0.94);
+}
+html[data-theme="daftari"] button:not(:disabled):active,
+html[data-theme="daftari"] [role="button"]:active {
+  transform: scale(0.97);
+}
+html[data-theme="daftari"] button:active > svg:first-child,
+html[data-theme="daftari"] button:active img { animation: none; }
+html[data-theme="daftari"] .bg-aulaviva-gradient {
+  background: linear-gradient(135deg, #108273 0%, #075C60 55%, #095354 100%);
+}
+html[data-theme="daftari"] .bg-aulaviva-amber {
+  background: linear-gradient(90deg, #F68334 0%, #FA9546 100%);
+  color: #fff;
+}
+html[data-theme="daftari"] .bg-candy-green { background: linear-gradient(135deg, #76E19D, #2E9D56); }
+html[data-theme="daftari"] .bg-candy-sky { background: linear-gradient(135deg, #49C8D4, #008998); }
+html[data-theme="daftari"] button.bg-aulaviva-gradient:active,
+html[data-theme="daftari"] button.bg-aulaviva-amber:active,
+html[data-theme="daftari"] button.bg-candy-green:active,
+html[data-theme="daftari"] button.bg-candy-sky:active {
+  box-shadow: none !important;
+  transform: scale(0.97);
+}
+html[data-theme="daftari"] .star-pill {
+  background: #FFF5EA;
+  border: 1px solid #FFD9B3;
+  box-shadow: none;
+  color: #973F1B;
+}
+html[data-theme="daftari"] .text-aulaviva-gradient {
+  background: linear-gradient(135deg, #108273 0%, #008998 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+html[data-theme="daftari"] .progress-candy,
+[dir="rtl"] html[data-theme="daftari"] .progress-candy {
+  background-image: linear-gradient(90deg, #108273, #49C8D4);
+}
+
+/* Hard-coded brand blues -> teal (only plain utilities, not hover:/dark:/opacity variants) */
+html[data-theme="daftari"] [class*=" bg-[#2563EB]"]:not([class*="bg-[#2563EB]/"]),
+html[data-theme="daftari"] [class^="bg-[#2563EB]"]:not([class*="bg-[#2563EB]/"]) { background-color: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" text-[#2563EB]"]:not([class*="text-[#2563EB]/"]),
+html[data-theme="daftari"] [class^="text-[#2563EB]"]:not([class*="text-[#2563EB]/"]) { color: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" border-[#2563EB]"]:not([class*="border-[#2563EB]/"]),
+html[data-theme="daftari"] [class^="border-[#2563EB]"]:not([class*="border-[#2563EB]/"]) { border-color: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" ring-[#2563EB]"]:not([class*="ring-[#2563EB]/"]),
+html[data-theme="daftari"] [class^="ring-[#2563EB]"]:not([class*="ring-[#2563EB]/"]) { --tw-ring-color: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" from-[#2563EB]"],
+html[data-theme="daftari"] [class^="from-[#2563EB]"] { --tw-gradient-from: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" to-[#2563EB]"],
+html[data-theme="daftari"] [class^="to-[#2563EB]"] { --tw-gradient-to: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" via-[#2563EB]"],
+html[data-theme="daftari"] [class^="via-[#2563EB]"] { --tw-gradient-via: #0B7F83 !important; }
+html[data-theme="daftari"] [class*=" bg-[#1D4ED8]"]:not([class*="bg-[#1D4ED8]/"]),
+html[data-theme="daftari"] [class^="bg-[#1D4ED8]"]:not([class*="bg-[#1D4ED8]/"]) { background-color: #06423E !important; }
+html[data-theme="daftari"] [class*=" text-[#1D4ED8]"]:not([class*="text-[#1D4ED8]/"]),
+html[data-theme="daftari"] [class^="text-[#1D4ED8]"]:not([class*="text-[#1D4ED8]/"]) { color: #06423E !important; }
+html[data-theme="daftari"] [class*=" border-[#1D4ED8]"]:not([class*="border-[#1D4ED8]/"]),
+html[data-theme="daftari"] [class^="border-[#1D4ED8]"]:not([class*="border-[#1D4ED8]/"]) { border-color: #06423E !important; }
+html[data-theme="daftari"] [class*=" ring-[#1D4ED8]"]:not([class*="ring-[#1D4ED8]/"]),
+html[data-theme="daftari"] [class^="ring-[#1D4ED8]"]:not([class*="ring-[#1D4ED8]/"]) { --tw-ring-color: #06423E !important; }
+html[data-theme="daftari"] [class*=" from-[#1D4ED8]"],
+html[data-theme="daftari"] [class^="from-[#1D4ED8]"] { --tw-gradient-from: #06423E !important; }
+html[data-theme="daftari"] [class*=" to-[#1D4ED8]"],
+html[data-theme="daftari"] [class^="to-[#1D4ED8]"] { --tw-gradient-to: #06423E !important; }
+html[data-theme="daftari"] [class*=" via-[#1D4ED8]"],
+html[data-theme="daftari"] [class^="via-[#1D4ED8]"] { --tw-gradient-via: #06423E !important; }
+
+/* Floating bottom navigation (mobile only, Daftari theme only) */
+.daftari-only { display: none; }
+html[data-theme="daftari"] .daftari-only { display: block; }
+@media (max-width: 767px) {
+  html[data-theme="daftari"] .topnav-subbar { display: none; }
+  html[data-theme="daftari"] main { padding-bottom: 7.5rem; }
 }
