@@ -406,6 +406,9 @@ html[data-theme="daftari"] [class^="via-[#1D4ED8]"] { --tw-gradient-via: #06423E
 /* Floating bottom navigation (mobile only, Daftari theme only) */
 .daftari-only { display: none; }
 html[data-theme="daftari"] .daftari-only { display: block; }
+@media (min-width: 768px) {
+  html[data-theme="daftari"] .daftari-only { display: none; }
+}
 @media (max-width: 767px) {
   html[data-theme="daftari"] .topnav-subbar { display: none; }
   html[data-theme="daftari"] main { padding-bottom: 7.5rem; }
