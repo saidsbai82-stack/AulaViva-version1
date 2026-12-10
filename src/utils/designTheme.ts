@@ -5,9 +5,11 @@ const KEY = "aulaviva-design-theme";
 export function getDesignTheme(): DesignTheme {
   try {
     const q = new URLSearchParams(window.location.search).get("theme");
-    if (q === "daftari" || q === "classic") {
-      localStorage.setItem(KEY, q);
-      return q;
+    const fromQuery: DesignTheme | null =
+      q === "2" || q === "daftari" ? "daftari" : q === "1" || q === "classic" ? "classic" : null;
+    if (fromQuery) {
+      localStorage.setItem(KEY, fromQuery);
+      return fromQuery;
     }
     return localStorage.getItem(KEY) === "daftari" ? "daftari" : "classic";
   } catch {

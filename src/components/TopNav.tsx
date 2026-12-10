@@ -125,11 +125,6 @@ export const TopNav: React.FC<TopNavProps> = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [designTheme, setDesignTheme] = useState<DesignTheme>(() => getDesignTheme());
 
-  const toggleDesignTheme = () => {
-    const next: DesignTheme = designTheme === "daftari" ? "classic" : "daftari";
-    applyDesignTheme(next);
-    setDesignTheme(next);
-  };
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -504,24 +499,37 @@ export const TopNav: React.FC<TopNavProps> = ({
                   <User className="w-5 h-5" />
                 </div>
               </button>
-              <button
-                type="button"
-                onClick={toggleDesignTheme}
-                className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 text-start transition-all flex items-center justify-between gap-3 cursor-pointer"
-              >
-                <div className="min-w-0">
+              <div className="w-full p-3.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
                   <div className="text-sm font-bold text-slate-900 dark:text-white">
                     {{ ar: "التصميم", es: "Diseño", en: "Design", fr: "Design" }[user.language]}
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">
-                    {designTheme === "daftari" ? "Daftari" : "Classic"} →{" "}
-                    {designTheme === "daftari" ? "Classic" : "Daftari"}
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#49C8D4] to-[#008998] flex items-center justify-center text-white shrink-0">
+                    <Palette className="w-5 h-5" />
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#49C8D4] to-[#008998] flex items-center justify-center text-white shrink-0">
-                  <Palette className="w-5 h-5" />
+                <div className="grid grid-cols-2 gap-2" role="radiogroup">
+                  {(["classic", "daftari"] as const).map((th, idx) => (
+                    <button
+                      key={th}
+                      type="button"
+                      role="radio"
+                      aria-checked={designTheme === th}
+                      onClick={() => {
+                        applyDesignTheme(th);
+                        setDesignTheme(th);
+                      }}
+                      className={`py-2.5 rounded-xl text-sm font-bold border transition-colors cursor-pointer ${
+                        designTheme === th
+                          ? "bg-[#0B7F83] border-[#0B7F83] text-white"
+                          : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200"
+                      }`}
+                    >
+                      Theme {idx + 1}
+                    </button>
+                  ))}
                 </div>
-              </button>
+              </div>
             </div>
 
             {/* Sign Out Footer */}

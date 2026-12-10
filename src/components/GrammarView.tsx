@@ -31,6 +31,7 @@ import type {
 import { formatAiErrorMessage } from "../utils/aiErrors";
 import { getApiAuthHeaders } from "../utils/apiAuth";
 import { speakSpanish } from "../utils/speech";
+import { ZoomableImage } from "./ZoomableImage";
 import { TrialExclusiveBanner } from "./TrialExclusiveBanner";
 import { VerbConjugator } from "./VerbConjugator";
 
@@ -1238,11 +1239,11 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
 
                 {/* Optional illustration */}
                 {sec.image && !sec.imageSide && (
-                  <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-2xl p-2 overflow-x-auto">
-                    <img
+                  <div className="bg-white border border-slate-200 dark:border-slate-700 rounded-2xl p-2">
+                    <ZoomableImage
                       src={sec.image}
                       alt={`Ilustraciones del ejercicio ${sectionLabel(sec.section)}`}
-                      className="block w-full min-w-[560px] h-auto"
+                      className="block w-full h-auto"
                     />
                   </div>
                 )}
@@ -1281,7 +1282,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                 {/* Section Items */}
                 <div dir="ltr" className={sec.imageSide ? "flex flex-col md:flex-row md:items-start gap-5" : ""}>
                 {sec.image && sec.imageSide && (
-                  <img
+                  <ZoomableImage
                     src={sec.image}
                     alt={`Ilustración del ejercicio ${sectionLabel(sec.section)}`}
                     className="block w-full max-w-[280px] h-auto mx-auto md:mx-0 shrink-0 md:sticky md:top-24 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white"
@@ -1310,7 +1311,7 @@ export const GrammarView: React.FC<GrammarViewProps> = ({
                       >
                         {item.image && (
                           <div className="h-44 flex items-center justify-center bg-white rounded-xl p-2">
-                            <img
+                            <ZoomableImage
                               src={item.image}
                               alt={`Ilustración ${item.num}`}
                               className="max-h-full max-w-full object-contain"
