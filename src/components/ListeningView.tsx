@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -88,6 +89,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   useEffect(() => {
     setLevelFilter(user.level);
   }, [user.level]);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>(LISTENING_EXERCISES[0].id);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -171,6 +173,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
     }
     stopAllAudio();
     setDuration(0);
+    setOpenId(id);
     setSelectedId(id);
     setChoiceAnswers({});
     setFillAnswers({});
@@ -180,11 +183,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
   const handleSelectLevelFilter = (nextFilter: CefrLevel) => {
     setLevelFilter(nextFilter);
-    const nextList = drills.filter((d) => d.level === nextFilter);
-    const preferred = nextList.find((d) => !isDrillLocked(d));
-    if (preferred && preferred.id !== selectedId && !nextList.some((d) => d.id === selectedId && !isDrillLocked(d))) {
-      handleSelectDrill(preferred.id);
-    }
+    setOpenId(null);
   };
 
   const handlePlayToggle = () => {
@@ -279,6 +278,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       setGenTopic("");
       setDuration(0);
       setSelectedId(nextDrill.id);
+      setOpenId(null);
       setChoiceAnswers({});
       setFillAnswers({});
       setSubmitted(false);
@@ -291,6 +291,7 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
   };
 
   const handleDeleteGeneratedDrill = (drillId: string) => {
+    setOpenId(null);
     stopAllAudio();
     const nextSaved = updateGeneratedContent(user.id, (prev) => {
       const nextExtra = { ...prev.extraListeningQuestions };
@@ -391,6 +392,8 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
 
   return (
     <div className="space-y-6 screen-enter">
+      {openId === null && (
+        <>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-slate-800">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -467,73 +470,68 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
       </div>
       )}
 
-      {/* Drill Selector */}
-      <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">
-        {filteredDrills.map((d) => {
-          const locked = isDrillLocked(d);
-          const active = !locked && d.id === current.id;
-          const savedScore = user.stats.listeningScores[d.id];
-          const isGenerated = d.id.startsWith("list-ai-");
+      {/* Lesson list */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {filteredDrills.map((item, idx) => {
+          const locked = isDrillLocked(item);
+          const savedScore = user.stats.listeningScores[item.id];
+          const isGenerated = item.id.startsWith("list-ai-");
           return (
             <div
-              key={d.id}
+              key={item.id}
               role="button"
               tabIndex={0}
-              onClick={() => handleSelectDrill(d.id)}
+              onClick={() => handleSelectDrill(item.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  handleSelectDrill(d.id);
+                  handleSelectDrill(item.id);
                 }
               }}
-              className={`min-w-[230px] max-w-[270px] p-4 rounded-2xl border text-start transition-all shrink-0 cursor-pointer ${
-                active
-                  ? "bg-blue-50/90 dark:bg-blue-950/40 border-[#2563EB] ring-1 ring-[#2563EB]/40 shadow-soft"
-                  : locked
+              className={`p-4 rounded-2xl border text-start transition-all cursor-pointer flex items-center gap-3.5 ${
+                locked
                   ? "bg-white/75 dark:bg-slate-800/65 border-slate-200/80 dark:border-slate-700/70 opacity-85 hover:border-amber-400"
-                  : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-blue-400"
+                  : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-blue-400 shadow-soft"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                  {d.level} · {d.durationLabel}
+              <span className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-mono-tabular font-extrabold text-sm flex items-center justify-center shrink-0">
+                {idx + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{item.title}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">{item.durationLabel}</div>
+                {!locked && savedScore !== undefined && (
+                  <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono-tabular mt-0.5 font-bold">
+                    {savedScore}%
+                  </div>
+                )}
+              </div>
+              {locked ? (
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
+                  <Lock className="w-3.5 h-3.5" />
                 </span>
-                {locked ? (
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
-                    <Lock className="w-3.5 h-3.5" />
-                  </span>
-                ) : isTrialRestricted ? (
-                  <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
-                    {tText(UI_STRINGS.trial.freeTag, user.language)}
-                  </span>
-                ) : isGenerated ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteGeneratedDrill(d.id);
-                    }}
-                    title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
-                    aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                ) : null}
-              </div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">
-                {d.title}
-              </div>
-              {!locked && savedScore !== undefined && (
-                <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono-tabular mt-1.5 font-bold">
-                  {savedScore}%
-                </div>
-              )}
+              ) : isTrialRestricted ? (
+                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">
+                  {tText(UI_STRINGS.trial.freeTag, user.language)}
+                </span>
+              ) : isGenerated ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteGeneratedDrill(item.id);
+                  }}
+                  title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                  aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              ) : null}
             </div>
           );
         })}
       </div>
-
       {isTrialRestricted && onRequestUnlock && (
         <TrialExclusiveBanner
           language={user.language}
@@ -543,13 +541,23 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
         />
       )}
 
+        </>
+      )}
+
+      {openId !== null && (
+        <>
+      <button
+        type="button"
+        onClick={() => { setOpenId(null); stopAllAudio(); }}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+        {{ ar: "الدروس", es: "Lecciones", en: "Lessons", fr: "Leçons" }[user.language]}
+      </button>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Audio Studio Card */}
         <section className="lg:col-span-5 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 space-y-5 lg:sticky lg:top-20">
           <div>
-            <div className="text-xs text-[#2563EB] dark:text-blue-400 font-mono-tabular font-bold">
-              {current.level} · {current.durationLabel}
-            </div>
             <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-1">
               {current.title}
             </h2>
@@ -768,21 +776,11 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
               const isCorrect = evaluateQuestion(q, chosen, fillValue);
               const wordCount = countWords(fillValue);
               const maxWords = q.maxWords ?? 3;
-              const typeLabel =
-                qType === "true_false"
-                  ? tText(t.typeTrueFalse, user.language)
-                  : qType === "fill"
-                  ? tText(t.typeFill, user.language)
-                  : tText(t.typeMcq, user.language);
-
               return (
                 <div
                   key={qi}
                   className="space-y-2.5 pb-5 border-b border-slate-100 dark:border-slate-700/70 last:border-b-0 last:pb-0"
                 >
-                  <div className="text-xs text-slate-400 font-mono-tabular">
-                    {qi + 1}/{current.questions.length} · {typeLabel}
-                  </div>
                   <p dir="ltr" className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                     {qi + 1}. {q.question}
                   </p>
@@ -950,6 +948,8 @@ export const ListeningView: React.FC<ListeningViewProps> = ({
           </div>
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 };

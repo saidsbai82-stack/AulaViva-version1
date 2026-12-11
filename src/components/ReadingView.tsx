@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Loader2, Lock, Sparkles, Trash2, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Lock, Sparkles, Trash2, XCircle } from "lucide-react";
 import { READING_EXERCISES } from "../data/curriculum";
 import { UI_STRINGS, tText } from "../i18n";
 import { loadGeneratedContent, updateGeneratedContent } from "../services/generatedContent";
@@ -16,9 +16,6 @@ interface ReadingViewProps {
   onRequestUnlock?: () => void;
   onUpdateUser: (updated: UserProfile) => void;
 }
-
-const formatReadingCategory = (category?: string): string =>
-  (category || "").replace(/\s*[·•-]\s*Tarea\s*\d+/gi, "").trim();
 
 export const ReadingView: React.FC<ReadingViewProps> = ({
   user,
@@ -37,6 +34,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   useEffect(() => {
     setLevelFilter(user.level);
   }, [user.level]);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string>(READING_EXERCISES[0].id);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -88,6 +86,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       onRequestUnlock?.();
       return;
     }
+    setOpenId(id);
     setSelectedId(id);
     setAnswers({});
     setSubmitted(false);
@@ -96,11 +95,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
 
   const handleSelectLevelFilter = (nextFilter: CefrLevel) => {
     setLevelFilter(nextFilter);
-    const nextList = passages.filter((p) => p.level === nextFilter);
-    const preferred = nextList.find((p) => !isPassageLocked(p));
-    if (preferred && preferred.id !== selectedId && !nextList.some((p) => p.id === selectedId && !isPassageLocked(p))) {
-      handleSelectPassage(preferred.id);
-    }
+    setOpenId(null);
   };
 
   const handleGenerateReading = async () => {
@@ -137,6 +132,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       setGeneratedPassages(nextSaved.readingPassages);
       setGenTopic("");
       setSelectedId(newPassage.id);
+      setOpenId(null);
       setAnswers({});
       setSubmitted(false);
       setActiveWord(null);
@@ -148,6 +144,7 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
   };
 
   const handleDeleteGeneratedPassage = (passageId: string) => {
+    setOpenId(null);
     const nextSaved = updateGeneratedContent(user.id, (prev) => {
       const nextExtra = { ...prev.extraReadingQuestions };
       delete nextExtra[passageId];
@@ -230,6 +227,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
 
   return (
     <div className="space-y-6 screen-enter">
+      {openId === null && (
+        <>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-slate-800">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -300,72 +299,68 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
       </div>
       )}
 
-      {/* Passage Selector Strip */}
-      <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">
-        {filteredPassages.map((p) => {
-          const locked = isPassageLocked(p);
-          const active = !locked && p.id === current.id;
-          const savedScore = user.stats.readingScores[p.id];
-          const isGenerated = p.id.startsWith("read-ai-");
+      {/* Lesson list */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {filteredPassages.map((item, idx) => {
+          const locked = isPassageLocked(item);
+          const savedScore = user.stats.readingScores[item.id];
+          const isGenerated = item.id.startsWith("read-ai-");
           return (
             <div
-              key={p.id}
+              key={item.id}
               role="button"
               tabIndex={0}
-              onClick={() => handleSelectPassage(p.id)}
+              onClick={() => handleSelectPassage(item.id)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  handleSelectPassage(p.id);
+                  handleSelectPassage(item.id);
                 }
               }}
-              className={`min-w-[230px] max-w-[270px] p-4 rounded-2xl border text-start transition-all shrink-0 cursor-pointer ${
-                active
-                  ? "bg-violet-50/90 dark:bg-violet-950/40 border-[#7C3AED] ring-1 ring-[#7C3AED]/40 shadow-soft"
-                  : locked
+              className={`p-4 rounded-2xl border text-start transition-all cursor-pointer flex items-center gap-3.5 ${
+                locked
                   ? "bg-white/75 dark:bg-slate-800/65 border-slate-200/80 dark:border-slate-700/70 opacity-85 hover:border-amber-400"
-                  : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-violet-400"
+                  : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-violet-400 shadow-soft"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                  {p.level}
-                  {formatReadingCategory(p.category) ? ` · ${formatReadingCategory(p.category)}` : ""}
-                </span>
-                {locked ? (
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
-                    <Lock className="w-3.5 h-3.5" />
-                  </span>
-                ) : isTrialRestricted ? (
-                  <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
-                    {tText(UI_STRINGS.trial.freeTag, user.language)}
-                  </span>
-                ) : isGenerated ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteGeneratedPassage(p.id);
-                    }}
-                    title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
-                    aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                ) : null}
+              <span className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-mono-tabular font-extrabold text-sm flex items-center justify-center shrink-0">
+                {idx + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{item.title}</div>
+
+                {!locked && savedScore !== undefined && (
+                  <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono-tabular mt-0.5 font-bold">
+                    {savedScore}%
+                  </div>
+                )}
               </div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">{p.title}</div>
-              {!locked && savedScore !== undefined && (
-                <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono-tabular mt-1.5 font-bold">
-                  {savedScore}%
-                </div>
-              )}
+              {locked ? (
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
+                  <Lock className="w-3.5 h-3.5" />
+                </span>
+              ) : isTrialRestricted ? (
+                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">
+                  {tText(UI_STRINGS.trial.freeTag, user.language)}
+                </span>
+              ) : isGenerated ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteGeneratedPassage(item.id);
+                  }}
+                  title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                  aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              ) : null}
             </div>
           );
         })}
       </div>
-
       {isTrialRestricted && onRequestUnlock && (
         <TrialExclusiveBanner
           language={user.language}
@@ -375,16 +370,25 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
         />
       )}
 
+        </>
+      )}
+
+      {openId !== null && (
+        <>
+      <button
+        type="button"
+        onClick={() => { setOpenId(null); }}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+        {{ ar: "الدروس", es: "Lecciones", en: "Lessons", fr: "Leçons" }[user.language]}
+      </button>
       {/* Main Split Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Reading Passage + Glossary */}
         <article className="lg:col-span-7 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-700/70">
             <div>
-              <div className="text-xs text-[#7C3AED] dark:text-violet-400 font-mono-tabular font-bold">
-                {current.level}
-                {formatReadingCategory(current.category) ? ` · ${formatReadingCategory(current.category)}` : ""}
-              </div>
               <h2 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
                 {current.title}
               </h2>
@@ -527,6 +531,8 @@ export const ReadingView: React.FC<ReadingViewProps> = ({
           </div>
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 };

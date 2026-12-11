@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Loader2, Lock, Send, Sparkles, Trash2, Volume2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Lock, Send, Sparkles, Trash2, Volume2 } from "lucide-react";
 import { PRODUCTION_TASKS } from "../data/curriculum";
 import { UI_STRINGS, tText } from "../i18n";
 import { loadGeneratedContent, updateGeneratedContent } from "../services/generatedContent";
@@ -33,6 +33,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   useEffect(() => {
     setLevelFilter(user.level);
   }, [user.level]);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [selectedTask, setSelectedTask] = useState<ProductionTask>(PRODUCTION_TASKS[0]);
   const [responseText, setResponseText] = useState("");
   const [evaluating, setEvaluating] = useState(false);
@@ -86,6 +87,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
       return;
     }
     setSelectedTask(task);
+    setOpenId(task.id);
     setResponseText("");
     setLatestEvaluation(null);
     setErrorMsg("");
@@ -93,15 +95,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
   const handleSelectLevelFilter = (nextLevel: CefrLevel) => {
     setLevelFilter(nextLevel);
-    const nextList = allTasks.filter((task) => {
-      const matchesType = filter === "all" || task.type === filter;
-      const matchesLevel = task.level === nextLevel;
-      return matchesType && matchesLevel;
-    });
-    const preferred = nextList.find((task) => !isTaskLocked(task));
-    if (preferred && !nextList.some((task) => task.id === selectedTask.id && !isTaskLocked(task))) {
-      handleSelectTask(preferred);
-    }
+    setOpenId(null);
   };
 
   const handleSelectTypeFilter = (nextType: "all" | "production" | "mediation") => {
@@ -109,15 +103,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
     if (nextType === "production" || nextType === "mediation") {
       setGenType(nextType);
     }
-    const nextList = allTasks.filter((task) => {
-      const matchesType = nextType === "all" || task.type === nextType;
-      const matchesLevel = task.level === levelFilter;
-      return matchesType && matchesLevel;
-    });
-    const preferred = nextList.find((task) => !isTaskLocked(task));
-    if (preferred && !nextList.some((task) => task.id === selectedTask.id && !isTaskLocked(task))) {
-      handleSelectTask(preferred);
-    }
+    setOpenId(null);
   };
 
   const handleGenerateTask = async () => {
@@ -169,6 +155,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   };
 
   const handleDeleteGeneratedTask = (taskId: string) => {
+    setOpenId(null);
     const nextSaved = updateGeneratedContent(user.id, (prev) => ({
       ...prev,
       productionTasks: prev.productionTasks.filter((t0) => t0.id !== taskId),
@@ -245,6 +232,8 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   return (
     <div className="space-y-6 screen-enter">
       {/* Header + Type Filter */}
+      {openId === null && (
+        <>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-slate-800">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
@@ -364,11 +353,10 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
       </div>
       )}
 
-      {/* Task Selector (Horizontal Scroll Strip) */}
-      <div className="flex items-stretch gap-3 overflow-x-auto pb-2 no-scrollbar">
-        {filteredTasks.map((task) => {
+      {/* Lesson list */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {filteredTasks.map((task, idx) => {
           const locked = isTaskLocked(task);
-          const active = !locked && task.id === activeTask.id;
           const isGenerated = task.id.startsWith("prod-ai-");
           return (
             <div
@@ -382,55 +370,51 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   handleSelectTask(task);
                 }
               }}
-              className={`min-w-[230px] max-w-[270px] p-4 rounded-2xl border text-start transition-all shrink-0 cursor-pointer ${
-                active
-                  ? "bg-orange-50/90 dark:bg-orange-950/40 border-orange-500 ring-1 ring-orange-400/50 shadow-soft"
-                  : locked
+              className={`p-4 rounded-2xl border text-start transition-all cursor-pointer flex items-center gap-3.5 ${
+                locked
                   ? "bg-white/75 dark:bg-slate-800/65 border-slate-200/80 dark:border-slate-700/70 opacity-85 hover:border-amber-400"
-                  : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-orange-400"
+                  : "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700/80 hover:border-orange-400 shadow-soft"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular">
-                  {task.level} ·{" "}
+              <span className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700/70 text-slate-700 dark:text-slate-200 font-mono-tabular font-extrabold text-sm flex items-center justify-center shrink-0">
+                {idx + 1}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">{task.title}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {task.type === "mediation"
                     ? tText(t.tabMediation, user.language)
                     : tText(t.tabProduction, user.language)}
+                  {" · "}
+                  {task.minWords}–{task.maxWords} {tText(t.wordsLabel, user.language)}
+                </div>
+              </div>
+              {locked ? (
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
+                  <Lock className="w-3.5 h-3.5" />
                 </span>
-                {locked ? (
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 shrink-0">
-                    <Lock className="w-3.5 h-3.5" />
-                  </span>
-                ) : isTrialRestricted ? (
-                  <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">
-                    {tText(UI_STRINGS.trial.freeTag, user.language)}
-                  </span>
-                ) : isGenerated ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteGeneratedTask(task.id);
-                    }}
-                    title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
-                    aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                ) : null}
-              </div>
-              <div className="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">
-                {task.title}
-              </div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 font-mono-tabular mt-1.5">
-                {task.minWords}–{task.maxWords} {tText(t.wordsLabel, user.language)}
-              </div>
+              ) : isTrialRestricted ? (
+                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">
+                  {tText(UI_STRINGS.trial.freeTag, user.language)}
+                </span>
+              ) : isGenerated ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteGeneratedTask(task.id);
+                  }}
+                  title={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                  aria-label={tText(UI_STRINGS.grammar.deleteGenerated, user.language)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              ) : null}
             </div>
           );
         })}
       </div>
-
       {isTrialRestricted && onRequestUnlock && (
         <TrialExclusiveBanner
           language={user.language}
@@ -440,14 +424,26 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
         />
       )}
 
+        </>
+      )}
+
+      {openId !== null && (
+        <>
+      <button
+        type="button"
+        onClick={() => setOpenId(null)}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 hover:border-slate-400 transition-colors cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+        {{ ar: "الدروس", es: "Lecciones", en: "Lessons", fr: "Leçons" }[user.language]}
+      </button>
       {/* Writing & Mediation Workbench */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Scenario, Source Text & Rubric */}
         <section className="lg:col-span-5 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700/80 rounded-3xl shadow-soft p-6 space-y-5">
           <div>
             <div className="text-xs text-orange-600 dark:text-orange-400 font-mono-tabular font-bold">
-              {activeTask.level} · {activeTask.minWords}–{activeTask.maxWords}{" "}
-              {tText(t.wordsLabel, user.language)}
+              {activeTask.minWords}–{activeTask.maxWords} {tText(t.wordsLabel, user.language)}
             </div>
             <h2 className="font-display text-xl font-extrabold text-slate-900 dark:text-white mt-1">{activeTask.title}</h2>
           </div>
@@ -636,6 +632,8 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
           )}
         </section>
       </div>
+        </>
+      )}
     </div>
   );
 };
